@@ -1,0 +1,19 @@
+{
+  "$comment": "Generated from Desk Companion Pydantic models for wire schema 2.0.0.",
+  "$id": "https://github.com/arkabotics/Desk_companion/schemas/2.0.0/types/pick_parameters.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Parameters for picking a target object.",
+  "properties": {
+    "speed_m_s": {
+      "exclusiveMinimum": 0,
+      "title": "Speed M S",
+      "type": "number"
+    }
+  },
+  "required": [
+    "speed_m_s"
+  ],
+  "title": "PickParameters",
+  "type": "object"
+}

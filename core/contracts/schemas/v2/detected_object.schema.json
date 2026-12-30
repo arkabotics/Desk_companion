@@ -1,0 +1,235 @@
+{
+  "$comment": "Generated from Desk Companion Pydantic models for wire schema 2.0.0.",
+  "$defs": {
+    "BoundingBox2D": {
+      "additionalProperties": false,
+      "description": "Image rectangle with positive extents and an exclusive right/bottom edge.",
+      "properties": {
+        "height": {
+          "exclusiveMinimum": 0,
+          "title": "Height",
+          "type": "number"
+        },
+        "image_height": {
+          "exclusiveMinimum": 0,
+          "title": "Image Height",
+          "type": "integer"
+        },
+        "image_width": {
+          "exclusiveMinimum": 0,
+          "title": "Image Width",
+          "type": "integer"
+        },
+        "units": {
+          "const": "px",
+          "default": "px",
+          "title": "Units",
+          "type": "string"
+        },
+        "width": {
+          "exclusiveMinimum": 0,
+          "title": "Width",
+          "type": "number"
+        },
+        "x": {
+          "minimum": 0,
+          "title": "X",
+          "type": "number"
+        },
+        "y": {
+          "minimum": 0,
+          "title": "Y",
+          "type": "number"
+        }
+      },
+      "required": [
+        "image_width",
+        "image_height",
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "title": "BoundingBox2D",
+      "type": "object"
+    },
+    "EvidenceState": {
+      "enum": [
+        "current",
+        "last_known",
+        "predicted"
+      ],
+      "title": "EvidenceState",
+      "type": "string"
+    },
+    "EvidenceValidity": {
+      "enum": [
+        "valid",
+        "invalid"
+      ],
+      "title": "EvidenceValidity",
+      "type": "string"
+    },
+    "EvidenceWindow": {
+      "additionalProperties": false,
+      "description": "Temporal eligibility of evidence in the enclosing message's clock.",
+      "properties": {
+        "observed_at": {
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?(Z|[+-][0-9]{2}:[0-5][0-9])$",
+          "title": "Observed At",
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/EvidenceState"
+        },
+        "valid_until": {
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?(Z|[+-][0-9]{2}:[0-5][0-9])$",
+          "title": "Valid Until",
+          "type": "string"
+        },
+        "validity": {
+          "$ref": "#/$defs/EvidenceValidity"
+        }
+      },
+      "required": [
+        "observed_at",
+        "valid_until",
+        "validity",
+        "state"
+      ],
+      "title": "EvidenceWindow",
+      "type": "object"
+    },
+    "Position3D": {
+      "additionalProperties": false,
+      "description": "Right-handed Cartesian position in meters, no implicit transforms.\n\nframe_id resolves to externally documented origin and axes. Calibration\nidentifies the transform provenance. Uncertainty is an isotropic standard\ndeviation in meters and is unknown when omitted.",
+      "properties": {
+        "calibration_id": {
+          "format": "uuid",
+          "title": "Calibration Id",
+          "type": "string"
+        },
+        "frame_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+          "title": "Frame Id",
+          "type": "string"
+        },
+        "uncertainty_m": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Uncertainty M"
+        },
+        "units": {
+          "const": "m",
+          "default": "m",
+          "title": "Units",
+          "type": "string"
+        },
+        "x": {
+          "title": "X",
+          "type": "number"
+        },
+        "y": {
+          "title": "Y",
+          "type": "number"
+        },
+        "z": {
+          "title": "Z",
+          "type": "number"
+        }
+      },
+      "required": [
+        "frame_id",
+        "calibration_id",
+        "x",
+        "y",
+        "z"
+      ],
+      "title": "Position3D",
+      "type": "object"
+    }
+  },
+  "$id": "https://github.com/arkabotics/Desk_companion/schemas/2.0.0/detected_object.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "A classification and geometry hypothesis for one observation.",
+  "properties": {
+    "bbox": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BoundingBox2D"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "confidence": {
+      "maximum": 1,
+      "minimum": 0,
+      "title": "Confidence",
+      "type": "number"
+    },
+    "detection_id": {
+      "format": "uuid",
+      "not": {
+        "const": "00000000-0000-0000-0000-000000000000"
+      },
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "title": "Detection Id",
+      "type": "string"
+    },
+    "evidence": {
+      "$ref": "#/$defs/EvidenceWindow"
+    },
+    "label": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+      "title": "Label",
+      "type": "string"
+    },
+    "observation_id": {
+      "format": "uuid",
+      "not": {
+        "const": "00000000-0000-0000-0000-000000000000"
+      },
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "title": "Observation Id",
+      "type": "string"
+    },
+    "position": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Position3D"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "detection_id",
+    "observation_id",
+    "label",
+    "confidence",
+    "evidence"
+  ],
+  "title": "DetectedObject",
+  "type": "object"
+}

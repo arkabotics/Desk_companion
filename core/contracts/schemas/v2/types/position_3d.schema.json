@@ -1,0 +1,61 @@
+{
+  "$comment": "Generated from Desk Companion Pydantic models for wire schema 2.0.0.",
+  "$id": "https://github.com/arkabotics/Desk_companion/schemas/2.0.0/types/position_3d.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Right-handed Cartesian position in meters, no implicit transforms.\n\nframe_id resolves to externally documented origin and axes. Calibration\nidentifies the transform provenance. Uncertainty is an isotropic standard\ndeviation in meters and is unknown when omitted.",
+  "properties": {
+    "calibration_id": {
+      "format": "uuid",
+      "title": "Calibration Id",
+      "type": "string"
+    },
+    "frame_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+      "title": "Frame Id",
+      "type": "string"
+    },
+    "uncertainty_m": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Uncertainty M"
+    },
+    "units": {
+      "const": "m",
+      "default": "m",
+      "title": "Units",
+      "type": "string"
+    },
+    "x": {
+      "title": "X",
+      "type": "number"
+    },
+    "y": {
+      "title": "Y",
+      "type": "number"
+    },
+    "z": {
+      "title": "Z",
+      "type": "number"
+    }
+  },
+  "required": [
+    "frame_id",
+    "calibration_id",
+    "x",
+    "y",
+    "z"
+  ],
+  "title": "Position3D",
+  "type": "object"
+}

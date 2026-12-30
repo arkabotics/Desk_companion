@@ -1,0 +1,2171 @@
+{
+  "$comment": "Generated from Desk Companion Pydantic models for wire schema 2.0.0.",
+  "$defs": {
+    "ActionMode": {
+      "enum": [
+        "mock",
+        "simulation",
+        "physical"
+      ],
+      "title": "ActionMode",
+      "type": "string"
+    },
+    "ActionResultMessage": {
+      "additionalProperties": false,
+      "properties": {
+        "causation_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              },
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Causation Id"
+        },
+        "clock": {
+          "$ref": "#/$defs/ClockReference"
+        },
+        "correlation_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              },
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Correlation Id"
+        },
+        "message_id": {
+          "format": "uuid",
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          },
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Message Id",
+          "type": "string"
+        },
+        "message_type": {
+          "const": "action_result",
+          "title": "Message Type",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/ActionResultV2"
+        },
+        "schema_version": {
+          "const": "2.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?(Z|[+-][0-9]{2}:[0-5][0-9])$",
+          "title": "Timestamp",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "message_id",
+        "message_type",
+        "source",
+        "timestamp",
+        "clock",
+        "payload"
+      ],
+      "title": "ActionResultMessage",
+      "type": "object"
+    },
+    "ActionResultV2": {
+      "additionalProperties": false,
+      "description": "Attempt-specific status, including the distinction between completion and verification.",
+      "properties": {
+        "action_id": {
+          "format": "uuid",
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          },
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Action Id",
+          "type": "string"
+        },
+        "attempt_id": {
+          "format": "uuid",
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          },
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Attempt Id",
+          "type": "string"
+        },
+        "completed_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?(Z|[+-][0-9]{2}:[0-5][0-9])$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Completed At"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StructuredError"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "evidence_ids": {
+          "default": [],
+          "items": {
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            },
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "result_data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ObjectResultData"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "status": {
+          "$ref": "#/$defs/ActionStatus"
+        }
+      },
+      "required": [
+        "action_id",
+        "attempt_id",
+        "status"
+      ],
+      "title": "ActionResultV2",
+      "type": "object"
+    },
+    "ActionStatus": {
+      "enum": [
+        "submitted",
+        "acknowledged",
+        "running",
+        "completed",
+        "verified",
+        "rejected",
+        "failed",
+        "cancelled",
+        "timed_out",
+        "unknown"
+      ],
+      "title": "ActionStatus",
+      "type": "string"
+    },
+    "ArtifactReference": {
+      "additionalProperties": false,
+      "description": "Opaque reference to sensor data managed by a consumer.",
+      "properties": {
+        "artifact_id": {
+          "format": "uuid",
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          },
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Artifact Id",
+          "type": "string"
+        },
+        "media_type": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+          "title": "Media Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifact_id",
+        "media_type"
+      ],
+      "title": "ArtifactReference",
+      "type": "object"
+    },
+    "BoundingBox2D": {
+      "additionalProperties": false,
+      "description": "Image rectangle with positive extents and an exclusive right/bottom edge.",
+      "properties": {
+        "height": {
+          "exclusiveMinimum": 0,
+          "title": "Height",
+          "type": "number"
+        },
+        "image_height": {
+          "exclusiveMinimum": 0,
+          "title": "Image Height",
+          "type": "integer"
+        },
+        "image_width": {
+          "exclusiveMinimum": 0,
+          "title": "Image Width",
+          "type": "integer"
+        },
+        "units": {
+          "const": "px",
+          "default": "px",
+          "title": "Units",
+          "type": "string"
+        },
+        "width": {
+          "exclusiveMinimum": 0,
+          "title": "Width",
+          "type": "number"
+        },
+        "x": {
+          "minimum": 0,
+          "title": "X",
+          "type": "number"
+        },
+        "y": {
+          "minimum": 0,
+          "title": "Y",
+          "type": "number"
+        }
+      },
+      "required": [
+        "image_width",
+        "image_height",
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "title": "BoundingBox2D",
+      "type": "object"
+    },
+    "ClockDomain": {
+      "enum": [
+        "utc",
+        "scenario"
+      ],
+      "title": "ClockDomain",
+      "type": "string"
+    },
+    "ClockReference": {
+      "additionalProperties": false,
+      "description": "Identify a UTC source or the timeline of a deterministic scenario.",
+      "properties": {
+        "clock_id": {
+          "format": "uuid",
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          },
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Clock Id",
+          "type": "string"
+        },
+        "domain": {
+          "$ref": "#/$defs/ClockDomain"
+        }
+      },
+      "required": [
+        "domain",
+        "clock_id"
+      ],
+      "title": "ClockReference",
+      "type": "object"
+    },
+    "DetectedObject": {
+      "additionalProperties": false,
+      "description": "A classification and geometry hypothesis for one observation.",
+      "properties": {
+        "bbox": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BoundingBox2D"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "detection_id": {
+          "format": "uuid",
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          },
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Detection Id",
+          "type": "string"
+        },
+        "evidence": {
+          "$ref": "#/$defs/EvidenceWindow"
+        },
+        "label": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+          "title": "Label",
+          "type": "string"
+        },
+        "observation_id": {
+          "format": "uuid",
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          },
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Observation Id",
+          "type": "string"
+        },
+        "position": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Position3D"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "detection_id",
+        "observation_id",
+        "label",
+        "confidence",
+        "evidence"
+      ],
+      "title": "DetectedObject",
+      "type": "object"
+    },
+    "DetectedObjectMessage": {
+      "additionalProperties": false,
+      "properties": {
+        "causation_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              },
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Causation Id"
+        },
+        "clock": {
+          "$ref": "#/$defs/ClockReference"
+        },
+        "correlation_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              },
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Correlation Id"
+        },
+        "message_id": {
+          "format": "uuid",
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          },
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Message Id",
+          "type": "string"
+        },
+        "message_type": {
+          "const": "detected_object",
+          "title": "Message Type",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/DetectedObject"
+        },
+        "schema_version": {
+          "const": "2.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?(Z|[+-][0-9]{2}:[0-5][0-9])$",
+          "title": "Timestamp",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "message_id",
+        "message_type",
+        "source",
+        "timestamp",
+        "clock",
+        "payload"
+      ],
+      "title": "DetectedObjectMessage",
+      "type": "object"
+    },
+    "EvidenceState": {
+      "enum": [
+        "current",
+        "last_known",
+        "predicted"
+      ],
+      "title": "EvidenceState",
+      "type": "string"
+    },
+    "EvidenceValidity": {
+      "enum": [
+        "valid",
+        "invalid"
+      ],
+      "title": "EvidenceValidity",
+      "type": "string"
+    },
+    "EvidenceWindow": {
+      "additionalProperties": false,
+      "description": "Temporal eligibility of evidence in the enclosing message's clock.",
+      "properties": {
+        "observed_at": {
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?(Z|[+-][0-9]{2}:[0-5][0-9])$",
+          "title": "Observed At",
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/EvidenceState"
+        },
+        "valid_until": {
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?(Z|[+-][0-9]{2}:[0-5][0-9])$",
+          "title": "Valid Until",
+          "type": "string"
+        },
+        "validity": {
+          "$ref": "#/$defs/EvidenceValidity"
+        }
+      },
+      "required": [
+        "observed_at",
+        "valid_until",
+        "validity",
+        "state"
+      ],
+      "title": "EvidenceWindow",
+      "type": "object"
+    },
+    "HazardDiagnostic": {
+      "additionalProperties": false,
+      "description": "Structured diagnostic from the reporting component.",
+      "properties": {
+        "code": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+          "title": "Code",
+          "type": "string"
+        },
+        "component": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+          "title": "Component",
+          "type": "string"
+        },
+        "detail": {
+          "maxLength": 2048,
+          "minLength": 1,
+          "title": "Detail",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "component",
+        "detail"
+      ],
+      "title": "HazardDiagnostic",
+      "type": "object"
+    },
+    "HazardEvent": {
+      "additionalProperties": false,
+      "description": "Hazard report whose evidence remains distinct from safety clearance.",
+      "properties": {
+        "affected_action_ids": {
+          "default": [],
+          "items": {
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            },
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "title": "Affected Action Ids",
+          "type": "array"
+        },
+        "affected_object_ids": {
+          "items": {
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            },
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "title": "Affected Object Ids",
+          "type": "array"
+        },
+        "category": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+          "title": "Category",
+          "type": "string"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "diagnostic": {
+          "$ref": "#/$defs/HazardDiagnostic"
+        },
+        "evidence": {
+          "$ref": "#/$defs/EvidenceWindow"
+        },
+        "hazard_id": {
+          "format": "uuid",
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          },
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Hazard Id",
+          "type": "string"
+        },
+        "observation_ids": {
+          "items": {
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            },
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Observation Ids",
+          "type": "array"
+        },
+        "revision": {
+          "exclusiveMinimum": 0,
+          "title": "Revision",
+          "type": "integer"
+        },
+        "severity": {
+          "$ref": "#/$defs/HazardSeverity"
+        },
+        "state": {
+          "$ref": "#/$defs/HazardState"
+        },
+        "summary": {
+          "maxLength": 2048,
+          "minLength": 1,
+          "title": "Summary",
+          "type": "string"
+        },
+        "zone_ids": {
+          "items": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+            "type": "string"
+          },
+          "title": "Zone Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "hazard_id",
+        "revision",
+        "category",
+        "severity",
+        "state",
+        "evidence",
+        "observation_ids",
+        "affected_object_ids",
+        "zone_ids",
+        "summary",
+        "diagnostic"
+      ],
+      "title": "HazardEvent",
+      "type": "object"
+    },
+    "HazardEventMessage": {
+      "additionalProperties": false,
+      "properties": {
+        "causation_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              },
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Causation Id"
+        },
+        "clock": {
+          "$ref": "#/$defs/ClockReference"
+        },
+        "correlation_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              },
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Correlation Id"
+        },
+        "message_id": {
+          "format": "uuid",
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          },
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Message Id",
+          "type": "string"
+        },
+        "message_type": {
+          "const": "hazard_event",
+          "title": "Message Type",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/HazardEvent"
+        },
+        "schema_version": {
+          "const": "2.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?(Z|[+-][0-9]{2}:[0-5][0-9])$",
+          "title": "Timestamp",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "message_id",
+        "message_type",
+        "source",
+        "timestamp",
+        "clock",
+        "payload"
+      ],
+      "title": "HazardEventMessage",
+      "type": "object"
+    },
+    "HazardSeverity": {
+      "enum": [
+        "info",
+        "warning",
+        "critical"
+      ],
+      "title": "HazardSeverity",
+      "type": "string"
+    },
+    "HazardState": {
+      "enum": [
+        "active",
+        "cleared",
+        "unknown"
+      ],
+      "title": "HazardState",
+      "type": "string"
+    },
+    "IntentChannel": {
+      "enum": [
+        "voice",
+        "web",
+        "api"
+      ],
+      "title": "IntentChannel",
+      "type": "string"
+    },
+    "LocateObjectArguments": {
+      "additionalProperties": false,
+      "description": "Optional workspace scope for an object lookup.",
+      "properties": {
+        "workspace_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              },
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Workspace Id"
+        }
+      },
+      "title": "LocateObjectArguments",
+      "type": "object"
+    },
+    "LocationState": {
+      "enum": [
+        "located",
+        "unlocated",
+        "removed"
+      ],
+      "title": "LocationState",
+      "type": "string"
+    },
+    "ObjectReference": {
+      "additionalProperties": false,
+      "description": "A user reference whose persistent identity may need clarification.",
+      "properties": {
+        "description": {
+          "maxLength": 2048,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "object_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              },
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Object Id"
+        }
+      },
+      "required": [
+        "description"
+      ],
+      "title": "ObjectReference",
+      "type": "object"
+    },
+    "ObjectResultData": {
+      "additionalProperties": false,
+      "description": "Reported effect on an object, with a position when available.",
+      "properties": {
+        "object_id": {
+          "format": "uuid",
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          },
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Object Id",
+          "type": "string"
+        },
+        "position": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Position3D"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "object_id"
+      ],
+      "title": "ObjectResultData",
+      "type": "object"
+    },
+    "Observation": {
+      "additionalProperties": false,
+      "description": "A sensor or scenario sample with original capture time in its evidence window.",
+      "properties": {
+        "artifact": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ArtifactReference"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "evidence": {
+          "$ref": "#/$defs/EvidenceWindow"
+        },
+        "frame_id": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Frame Id"
+        },
+        "measurements": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ScalarMeasurement"
+          },
+          "title": "Measurements",
+          "type": "array"
+        },
+        "modality": {
+          "$ref": "#/$defs/ObservationModality"
+        },
+        "observation_id": {
+          "format": "uuid",
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          },
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Observation Id",
+          "type": "string"
+        },
+        "sensor_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+          "title": "Sensor Id",
+          "type": "string"
+        },
+        "sensor_type": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+          "title": "Sensor Type",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
+        }
+      },
+      "required": [
+        "observation_id",
+        "sensor_id",
+        "sensor_type",
+        "source",
+        "modality",
+        "evidence"
+      ],
+      "title": "Observation",
+      "type": "object"
+    },
+    "ObservationMessage": {
+      "additionalProperties": false,
+      "properties": {
+        "causation_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              },
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Causation Id"
+        },
+        "clock": {
+          "$ref": "#/$defs/ClockReference"
+        },
+        "correlation_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              },
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Correlation Id"
+        },
+        "message_id": {
+          "format": "uuid",
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          },
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Message Id",
+          "type": "string"
+        },
+        "message_type": {
+          "const": "observation",
+          "title": "Message Type",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/Observation"
+        },
+        "schema_version": {
+          "const": "2.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?(Z|[+-][0-9]{2}:[0-5][0-9])$",
+          "title": "Timestamp",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "message_id",
+        "message_type",
+        "source",
+        "timestamp",
+        "clock",
+        "payload"
+      ],
+      "title": "ObservationMessage",
+      "type": "object"
+    },
+    "ObservationModality": {
+      "enum": [
+        "vision",
+        "sensor",
+        "virtual"
+      ],
+      "title": "ObservationModality",
+      "type": "string"
+    },
+    "PickInvocation": {
+      "additionalProperties": false,
+      "properties": {
+        "parameters": {
+          "$ref": "#/$defs/PickParameters"
+        },
+        "skill": {
+          "const": "pick",
+          "title": "Skill",
+          "type": "string"
+        },
+        "skill_version": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+          "title": "Skill Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "skill",
+        "skill_version",
+        "parameters"
+      ],
+      "title": "PickInvocation",
+      "type": "object"
+    },
+    "PickParameters": {
+      "additionalProperties": false,
+      "description": "Parameters for picking a target object.",
+      "properties": {
+        "speed_m_s": {
+          "exclusiveMinimum": 0,
+          "title": "Speed M S",
+          "type": "number"
+        }
+      },
+      "required": [
+        "speed_m_s"
+      ],
+      "title": "PickParameters",
+      "type": "object"
+    },
+    "PlaceInvocation": {
+      "additionalProperties": false,
+      "properties": {
+        "parameters": {
+          "$ref": "#/$defs/PlaceParameters"
+        },
+        "skill": {
+          "const": "place",
+          "title": "Skill",
+          "type": "string"
+        },
+        "skill_version": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+          "title": "Skill Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "skill",
+        "skill_version",
+        "parameters"
+      ],
+      "title": "PlaceInvocation",
+      "type": "object"
+    },
+    "PlaceParameters": {
+      "additionalProperties": false,
+      "description": "Parameters for placing a target at a position in a calibrated frame.",
+      "properties": {
+        "position": {
+          "$ref": "#/$defs/Position3D"
+        },
+        "speed_m_s": {
+          "exclusiveMinimum": 0,
+          "title": "Speed M S",
+          "type": "number"
+        }
+      },
+      "required": [
+        "speed_m_s",
+        "position"
+      ],
+      "title": "PlaceParameters",
+      "type": "object"
+    },
+    "Position3D": {
+      "additionalProperties": false,
+      "description": "Right-handed Cartesian position in meters, no implicit transforms.\n\nframe_id resolves to externally documented origin and axes. Calibration\nidentifies the transform provenance. Uncertainty is an isotropic standard\ndeviation in meters and is unknown when omitted.",
+      "properties": {
+        "calibration_id": {
+          "format": "uuid",
+          "title": "Calibration Id",
+          "type": "string"
+        },
+        "frame_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+          "title": "Frame Id",
+          "type": "string"
+        },
+        "uncertainty_m": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Uncertainty M"
+        },
+        "units": {
+          "const": "m",
+          "default": "m",
+          "title": "Units",
+          "type": "string"
+        },
+        "x": {
+          "title": "X",
+          "type": "number"
+        },
+        "y": {
+          "title": "Y",
+          "type": "number"
+        },
+        "z": {
+          "title": "Z",
+          "type": "number"
+        }
+      },
+      "required": [
+        "frame_id",
+        "calibration_id",
+        "x",
+        "y",
+        "z"
+      ],
+      "title": "Position3D",
+      "type": "object"
+    },
+    "RestoreCheckpointArguments": {
+      "additionalProperties": false,
+      "description": "Request to restore a specified checkpoint.",
+      "properties": {
+        "checkpoint_id": {
+          "format": "uuid",
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          },
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Checkpoint Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "checkpoint_id"
+      ],
+      "title": "RestoreCheckpointArguments",
+      "type": "object"
+    },
+    "RobotAction": {
+      "additionalProperties": false,
+      "description": "A proposed operation for domain validation and execution authorization.",
+      "properties": {
+        "action_id": {
+          "format": "uuid",
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          },
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Action Id",
+          "type": "string"
+        },
+        "deadline": {
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?(Z|[+-][0-9]{2}:[0-5][0-9])$",
+          "title": "Deadline",
+          "type": "string"
+        },
+        "evidence_ids": {
+          "items": {
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            },
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "expected_effect": {
+          "maxLength": 2048,
+          "minLength": 1,
+          "title": "Expected Effect",
+          "type": "string"
+        },
+        "idempotency_key": {
+          "format": "uuid",
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          },
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Idempotency Key",
+          "type": "string"
+        },
+        "intent_id": {
+          "format": "uuid",
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          },
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Intent Id",
+          "type": "string"
+        },
+        "invocation": {
+          "discriminator": {
+            "mapping": {
+              "pick": "#/$defs/PickInvocation",
+              "place": "#/$defs/PlaceInvocation"
+            },
+            "propertyName": "skill"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/PickInvocation"
+            },
+            {
+              "$ref": "#/$defs/PlaceInvocation"
+            }
+          ],
+          "title": "Invocation"
+        },
+        "mode": {
+          "$ref": "#/$defs/ActionMode"
+        },
+        "preconditions": {
+          "items": {
+            "maxLength": 2048,
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Preconditions",
+          "type": "array"
+        },
+        "target_object_ids": {
+          "items": {
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            },
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Target Object Ids",
+          "type": "array"
+        },
+        "world_revision": {
+          "exclusiveMinimum": 0,
+          "title": "World Revision",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "action_id",
+        "intent_id",
+        "idempotency_key",
+        "invocation",
+        "mode",
+        "target_object_ids",
+        "world_revision",
+        "evidence_ids",
+        "preconditions",
+        "expected_effect",
+        "deadline"
+      ],
+      "title": "RobotAction",
+      "type": "object"
+    },
+    "RobotActionMessage": {
+      "additionalProperties": false,
+      "properties": {
+        "causation_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              },
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Causation Id"
+        },
+        "clock": {
+          "$ref": "#/$defs/ClockReference"
+        },
+        "correlation_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              },
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Correlation Id"
+        },
+        "message_id": {
+          "format": "uuid",
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          },
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Message Id",
+          "type": "string"
+        },
+        "message_type": {
+          "const": "robot_action",
+          "title": "Message Type",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/RobotAction"
+        },
+        "schema_version": {
+          "const": "2.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?(Z|[+-][0-9]{2}:[0-5][0-9])$",
+          "title": "Timestamp",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "message_id",
+        "message_type",
+        "source",
+        "timestamp",
+        "clock",
+        "payload"
+      ],
+      "title": "RobotActionMessage",
+      "type": "object"
+    },
+    "ScalarMeasurement": {
+      "additionalProperties": false,
+      "description": "Finite sensor reading in the canonical unit for its quantity.",
+      "properties": {
+        "quantity": {
+          "enum": [
+            "temperature",
+            "force",
+            "voltage",
+            "distance"
+          ],
+          "title": "Quantity",
+          "type": "string"
+        },
+        "unit": {
+          "enum": [
+            "K",
+            "N",
+            "V",
+            "m"
+          ],
+          "title": "Unit",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "quantity",
+        "value",
+        "unit"
+      ],
+      "title": "ScalarMeasurement",
+      "type": "object"
+    },
+    "Source": {
+      "additionalProperties": false,
+      "description": "Origin and software/model version of evidence, scoped to a session.",
+      "properties": {
+        "component": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+          "title": "Component",
+          "type": "string"
+        },
+        "model_version": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model Version"
+        },
+        "session_id": {
+          "format": "uuid",
+          "title": "Session Id",
+          "type": "string"
+        },
+        "version": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "component",
+        "session_id",
+        "version"
+      ],
+      "title": "Source",
+      "type": "object"
+    },
+    "StructuredError": {
+      "additionalProperties": false,
+      "description": "Stable machine code with a safe explanation and explicit retry conditions.",
+      "properties": {
+        "code": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+          "title": "Code",
+          "type": "string"
+        },
+        "component": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+          "title": "Component",
+          "type": "string"
+        },
+        "message": {
+          "maxLength": 2048,
+          "minLength": 1,
+          "title": "Message",
+          "type": "string"
+        },
+        "retry_condition": {
+          "anyOf": [
+            {
+              "maxLength": 2048,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Retry Condition"
+        },
+        "retryable": {
+          "title": "Retryable",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "code",
+        "component",
+        "message",
+        "retryable"
+      ],
+      "title": "StructuredError",
+      "type": "object"
+    },
+    "TrackReference": {
+      "additionalProperties": false,
+      "description": "Temporary ID, unique only within a source and acquisition session.",
+      "properties": {
+        "session_id": {
+          "format": "uuid",
+          "title": "Session Id",
+          "type": "string"
+        },
+        "source": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+          "title": "Source",
+          "type": "string"
+        },
+        "track_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+          "title": "Track Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "session_id",
+        "track_id"
+      ],
+      "title": "TrackReference",
+      "type": "object"
+    },
+    "TrackedObject": {
+      "additionalProperties": false,
+      "description": "Temporary association scoped to an acquisition source and session.",
+      "properties": {
+        "association_confidence": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Association Confidence"
+        },
+        "bbox": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BoundingBox2D"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "detection_ids": {
+          "default": [],
+          "items": {
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            },
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "title": "Detection Ids",
+          "type": "array"
+        },
+        "evidence": {
+          "$ref": "#/$defs/EvidenceWindow"
+        },
+        "position": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Position3D"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "track": {
+          "$ref": "#/$defs/TrackReference"
+        }
+      },
+      "required": [
+        "track",
+        "evidence"
+      ],
+      "title": "TrackedObject",
+      "type": "object"
+    },
+    "TrackedObjectMessage": {
+      "additionalProperties": false,
+      "properties": {
+        "causation_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              },
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Causation Id"
+        },
+        "clock": {
+          "$ref": "#/$defs/ClockReference"
+        },
+        "correlation_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              },
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Correlation Id"
+        },
+        "message_id": {
+          "format": "uuid",
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          },
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Message Id",
+          "type": "string"
+        },
+        "message_type": {
+          "const": "tracked_object",
+          "title": "Message Type",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/TrackedObject"
+        },
+        "schema_version": {
+          "const": "2.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?(Z|[+-][0-9]{2}:[0-5][0-9])$",
+          "title": "Timestamp",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "message_id",
+        "message_type",
+        "source",
+        "timestamp",
+        "clock",
+        "payload"
+      ],
+      "title": "TrackedObjectMessage",
+      "type": "object"
+    },
+    "UserIntent": {
+      "additionalProperties": false,
+      "description": "Structurally validated request with a claimed requester and no permissions.",
+      "properties": {
+        "arguments": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LocateObjectArguments"
+            },
+            {
+              "$ref": "#/$defs/RestoreCheckpointArguments"
+            }
+          ],
+          "title": "Arguments"
+        },
+        "channel": {
+          "$ref": "#/$defs/IntentChannel"
+        },
+        "clarification_required": {
+          "title": "Clarification Required",
+          "type": "boolean"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "context_revision": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Context Revision"
+        },
+        "intent": {
+          "enum": [
+            "locate_object",
+            "restore_checkpoint"
+          ],
+          "title": "Intent",
+          "type": "string"
+        },
+        "intent_id": {
+          "format": "uuid",
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          },
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Intent Id",
+          "type": "string"
+        },
+        "object_refs": {
+          "items": {
+            "$ref": "#/$defs/ObjectReference"
+          },
+          "title": "Object Refs",
+          "type": "array"
+        },
+        "request_id": {
+          "format": "uuid",
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          },
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Request Id",
+          "type": "string"
+        },
+        "requester_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+          "title": "Requester Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "intent_id",
+        "request_id",
+        "requester_id",
+        "channel",
+        "intent",
+        "object_refs",
+        "arguments",
+        "clarification_required"
+      ],
+      "title": "UserIntent",
+      "type": "object"
+    },
+    "UserIntentMessage": {
+      "additionalProperties": false,
+      "properties": {
+        "causation_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              },
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Causation Id"
+        },
+        "clock": {
+          "$ref": "#/$defs/ClockReference"
+        },
+        "correlation_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              },
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Correlation Id"
+        },
+        "message_id": {
+          "format": "uuid",
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          },
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Message Id",
+          "type": "string"
+        },
+        "message_type": {
+          "const": "user_intent",
+          "title": "Message Type",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/UserIntent"
+        },
+        "schema_version": {
+          "const": "2.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?(Z|[+-][0-9]{2}:[0-5][0-9])$",
+          "title": "Timestamp",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "message_id",
+        "message_type",
+        "source",
+        "timestamp",
+        "clock",
+        "payload"
+      ],
+      "title": "UserIntentMessage",
+      "type": "object"
+    },
+    "WorldObject": {
+      "additionalProperties": false,
+      "description": "Revisioned state of a persistent object, with an optional track association.",
+      "properties": {
+        "class_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+          "title": "Class Id",
+          "type": "string"
+        },
+        "evidence": {
+          "$ref": "#/$defs/EvidenceWindow"
+        },
+        "identity_confidence": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Identity Confidence"
+        },
+        "label": {
+          "maxLength": 2048,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "location_state": {
+          "$ref": "#/$defs/LocationState"
+        },
+        "object_id": {
+          "format": "uuid",
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          },
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Object Id",
+          "type": "string"
+        },
+        "observation_ids": {
+          "items": {
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            },
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Observation Ids",
+          "type": "array"
+        },
+        "position": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Position3D"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "protected": {
+          "title": "Protected",
+          "type": "boolean"
+        },
+        "revision": {
+          "exclusiveMinimum": 0,
+          "title": "Revision",
+          "type": "integer"
+        },
+        "track": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TrackReference"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "updated_at": {
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?(Z|[+-][0-9]{2}:[0-5][0-9])$",
+          "title": "Updated At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "object_id",
+        "revision",
+        "class_id",
+        "label",
+        "observation_ids",
+        "evidence",
+        "updated_at",
+        "location_state",
+        "protected"
+      ],
+      "title": "WorldObject",
+      "type": "object"
+    },
+    "WorldObjectMessage": {
+      "additionalProperties": false,
+      "properties": {
+        "causation_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              },
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Causation Id"
+        },
+        "clock": {
+          "$ref": "#/$defs/ClockReference"
+        },
+        "correlation_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              },
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Correlation Id"
+        },
+        "message_id": {
+          "format": "uuid",
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          },
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Message Id",
+          "type": "string"
+        },
+        "message_type": {
+          "const": "world_object",
+          "title": "Message Type",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/WorldObject"
+        },
+        "schema_version": {
+          "const": "2.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?(Z|[+-][0-9]{2}:[0-5][0-9])$",
+          "title": "Timestamp",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "message_id",
+        "message_type",
+        "source",
+        "timestamp",
+        "clock",
+        "payload"
+      ],
+      "title": "WorldObjectMessage",
+      "type": "object"
+    }
+  },
+  "$id": "https://github.com/arkabotics/Desk_companion/schemas/2.0.0/message.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Complete Desk Companion message schema for version 2.0.0.",
+  "discriminator": {
+    "mapping": {
+      "action_result": "#/$defs/ActionResultMessage",
+      "detected_object": "#/$defs/DetectedObjectMessage",
+      "hazard_event": "#/$defs/HazardEventMessage",
+      "observation": "#/$defs/ObservationMessage",
+      "robot_action": "#/$defs/RobotActionMessage",
+      "tracked_object": "#/$defs/TrackedObjectMessage",
+      "user_intent": "#/$defs/UserIntentMessage",
+      "world_object": "#/$defs/WorldObjectMessage"
+    },
+    "propertyName": "message_type"
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/ObservationMessage"
+    },
+    {
+      "$ref": "#/$defs/DetectedObjectMessage"
+    },
+    {
+      "$ref": "#/$defs/TrackedObjectMessage"
+    },
+    {
+      "$ref": "#/$defs/WorldObjectMessage"
+    },
+    {
+      "$ref": "#/$defs/UserIntentMessage"
+    },
+    {
+      "$ref": "#/$defs/RobotActionMessage"
+    },
+    {
+      "$ref": "#/$defs/ActionResultMessage"
+    },
+    {
+      "$ref": "#/$defs/HazardEventMessage"
+    }
+  ],
+  "title": "Desk Companion wire message 2.0.0"
+}

@@ -1,0 +1,55 @@
+{
+  "$comment": "Generated from Desk Companion Pydantic models for wire schema 2.0.0.",
+  "$id": "https://github.com/arkabotics/Desk_companion/schemas/2.0.0/types/bounding_box_2d.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Image rectangle with positive extents and an exclusive right/bottom edge.",
+  "properties": {
+    "height": {
+      "exclusiveMinimum": 0,
+      "title": "Height",
+      "type": "number"
+    },
+    "image_height": {
+      "exclusiveMinimum": 0,
+      "title": "Image Height",
+      "type": "integer"
+    },
+    "image_width": {
+      "exclusiveMinimum": 0,
+      "title": "Image Width",
+      "type": "integer"
+    },
+    "units": {
+      "const": "px",
+      "default": "px",
+      "title": "Units",
+      "type": "string"
+    },
+    "width": {
+      "exclusiveMinimum": 0,
+      "title": "Width",
+      "type": "number"
+    },
+    "x": {
+      "minimum": 0,
+      "title": "X",
+      "type": "number"
+    },
+    "y": {
+      "minimum": 0,
+      "title": "Y",
+      "type": "number"
+    }
+  },
+  "required": [
+    "image_width",
+    "image_height",
+    "x",
+    "y",
+    "width",
+    "height"
+  ],
+  "title": "BoundingBox2D",
+  "type": "object"
+}

@@ -1,0 +1,43 @@
+{
+  "$comment": "Generated from Desk Companion Pydantic models for wire schema 2.0.0.",
+  "$id": "https://github.com/arkabotics/Desk_companion/schemas/2.0.0/types/position_2d.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Subpixel image point measured from the top-left edge, x right and y down.",
+  "properties": {
+    "image_height": {
+      "exclusiveMinimum": 0,
+      "title": "Image Height",
+      "type": "integer"
+    },
+    "image_width": {
+      "exclusiveMinimum": 0,
+      "title": "Image Width",
+      "type": "integer"
+    },
+    "units": {
+      "const": "px",
+      "default": "px",
+      "title": "Units",
+      "type": "string"
+    },
+    "x": {
+      "minimum": 0,
+      "title": "X",
+      "type": "number"
+    },
+    "y": {
+      "minimum": 0,
+      "title": "Y",
+      "type": "number"
+    }
+  },
+  "required": [
+    "image_width",
+    "image_height",
+    "x",
+    "y"
+  ],
+  "title": "Position2D",
+  "type": "object"
+}

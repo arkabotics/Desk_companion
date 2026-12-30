@@ -1,0 +1,37 @@
+{
+  "$comment": "Generated from Desk Companion Pydantic models for wire schema 2.0.0.",
+  "$defs": {
+    "ClockDomain": {
+      "enum": [
+        "utc",
+        "scenario"
+      ],
+      "title": "ClockDomain",
+      "type": "string"
+    }
+  },
+  "$id": "https://github.com/arkabotics/Desk_companion/schemas/2.0.0/types/clock_reference.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Identify a UTC source or the timeline of a deterministic scenario.",
+  "properties": {
+    "clock_id": {
+      "format": "uuid",
+      "not": {
+        "const": "00000000-0000-0000-0000-000000000000"
+      },
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "title": "Clock Id",
+      "type": "string"
+    },
+    "domain": {
+      "$ref": "#/$defs/ClockDomain"
+    }
+  },
+  "required": [
+    "domain",
+    "clock_id"
+  ],
+  "title": "ClockReference",
+  "type": "object"
+}

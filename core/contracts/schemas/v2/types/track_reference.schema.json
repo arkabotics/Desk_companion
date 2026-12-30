@@ -1,0 +1,35 @@
+{
+  "$comment": "Generated from Desk Companion Pydantic models for wire schema 2.0.0.",
+  "$id": "https://github.com/arkabotics/Desk_companion/schemas/2.0.0/types/track_reference.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Temporary ID, unique only within a source and acquisition session.",
+  "properties": {
+    "session_id": {
+      "format": "uuid",
+      "title": "Session Id",
+      "type": "string"
+    },
+    "source": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+      "title": "Source",
+      "type": "string"
+    },
+    "track_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+      "title": "Track Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "source",
+    "session_id",
+    "track_id"
+  ],
+  "title": "TrackReference",
+  "type": "object"
+}

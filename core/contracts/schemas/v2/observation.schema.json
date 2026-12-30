@@ -1,0 +1,257 @@
+{
+  "$comment": "Generated from Desk Companion Pydantic models for wire schema 2.0.0.",
+  "$defs": {
+    "ArtifactReference": {
+      "additionalProperties": false,
+      "description": "Opaque reference to sensor data managed by a consumer.",
+      "properties": {
+        "artifact_id": {
+          "format": "uuid",
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          },
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Artifact Id",
+          "type": "string"
+        },
+        "media_type": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+          "title": "Media Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifact_id",
+        "media_type"
+      ],
+      "title": "ArtifactReference",
+      "type": "object"
+    },
+    "EvidenceState": {
+      "enum": [
+        "current",
+        "last_known",
+        "predicted"
+      ],
+      "title": "EvidenceState",
+      "type": "string"
+    },
+    "EvidenceValidity": {
+      "enum": [
+        "valid",
+        "invalid"
+      ],
+      "title": "EvidenceValidity",
+      "type": "string"
+    },
+    "EvidenceWindow": {
+      "additionalProperties": false,
+      "description": "Temporal eligibility of evidence in the enclosing message's clock.",
+      "properties": {
+        "observed_at": {
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?(Z|[+-][0-9]{2}:[0-5][0-9])$",
+          "title": "Observed At",
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/EvidenceState"
+        },
+        "valid_until": {
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?(Z|[+-][0-9]{2}:[0-5][0-9])$",
+          "title": "Valid Until",
+          "type": "string"
+        },
+        "validity": {
+          "$ref": "#/$defs/EvidenceValidity"
+        }
+      },
+      "required": [
+        "observed_at",
+        "valid_until",
+        "validity",
+        "state"
+      ],
+      "title": "EvidenceWindow",
+      "type": "object"
+    },
+    "ObservationModality": {
+      "enum": [
+        "vision",
+        "sensor",
+        "virtual"
+      ],
+      "title": "ObservationModality",
+      "type": "string"
+    },
+    "ScalarMeasurement": {
+      "additionalProperties": false,
+      "description": "Finite sensor reading in the canonical unit for its quantity.",
+      "properties": {
+        "quantity": {
+          "enum": [
+            "temperature",
+            "force",
+            "voltage",
+            "distance"
+          ],
+          "title": "Quantity",
+          "type": "string"
+        },
+        "unit": {
+          "enum": [
+            "K",
+            "N",
+            "V",
+            "m"
+          ],
+          "title": "Unit",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "quantity",
+        "value",
+        "unit"
+      ],
+      "title": "ScalarMeasurement",
+      "type": "object"
+    },
+    "Source": {
+      "additionalProperties": false,
+      "description": "Origin and software/model version of evidence, scoped to a session.",
+      "properties": {
+        "component": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+          "title": "Component",
+          "type": "string"
+        },
+        "model_version": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model Version"
+        },
+        "session_id": {
+          "format": "uuid",
+          "title": "Session Id",
+          "type": "string"
+        },
+        "version": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "component",
+        "session_id",
+        "version"
+      ],
+      "title": "Source",
+      "type": "object"
+    }
+  },
+  "$id": "https://github.com/arkabotics/Desk_companion/schemas/2.0.0/observation.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "A sensor or scenario sample with original capture time in its evidence window.",
+  "properties": {
+    "artifact": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ArtifactReference"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "evidence": {
+      "$ref": "#/$defs/EvidenceWindow"
+    },
+    "frame_id": {
+      "anyOf": [
+        {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Frame Id"
+    },
+    "measurements": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ScalarMeasurement"
+      },
+      "title": "Measurements",
+      "type": "array"
+    },
+    "modality": {
+      "$ref": "#/$defs/ObservationModality"
+    },
+    "observation_id": {
+      "format": "uuid",
+      "not": {
+        "const": "00000000-0000-0000-0000-000000000000"
+      },
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "title": "Observation Id",
+      "type": "string"
+    },
+    "sensor_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+      "title": "Sensor Id",
+      "type": "string"
+    },
+    "sensor_type": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+      "title": "Sensor Type",
+      "type": "string"
+    },
+    "source": {
+      "$ref": "#/$defs/Source"
+    }
+  },
+  "required": [
+    "observation_id",
+    "sensor_id",
+    "sensor_type",
+    "source",
+    "modality",
+    "evidence"
+  ],
+  "title": "Observation",
+  "type": "object"
+}

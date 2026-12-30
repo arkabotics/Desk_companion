@@ -1,0 +1,170 @@
+{
+  "$comment": "Generated from Desk Companion Pydantic models for wire schema 2.0.0.",
+  "$defs": {
+    "PickInvocation": {
+      "additionalProperties": false,
+      "properties": {
+        "parameters": {
+          "$ref": "#/$defs/PickParameters"
+        },
+        "skill": {
+          "const": "pick",
+          "title": "Skill",
+          "type": "string"
+        },
+        "skill_version": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+          "title": "Skill Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "skill",
+        "skill_version",
+        "parameters"
+      ],
+      "title": "PickInvocation",
+      "type": "object"
+    },
+    "PickParameters": {
+      "additionalProperties": false,
+      "description": "Parameters for picking a target object.",
+      "properties": {
+        "speed_m_s": {
+          "exclusiveMinimum": 0,
+          "title": "Speed M S",
+          "type": "number"
+        }
+      },
+      "required": [
+        "speed_m_s"
+      ],
+      "title": "PickParameters",
+      "type": "object"
+    },
+    "PlaceInvocation": {
+      "additionalProperties": false,
+      "properties": {
+        "parameters": {
+          "$ref": "#/$defs/PlaceParameters"
+        },
+        "skill": {
+          "const": "place",
+          "title": "Skill",
+          "type": "string"
+        },
+        "skill_version": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+          "title": "Skill Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "skill",
+        "skill_version",
+        "parameters"
+      ],
+      "title": "PlaceInvocation",
+      "type": "object"
+    },
+    "PlaceParameters": {
+      "additionalProperties": false,
+      "description": "Parameters for placing a target at a position in a calibrated frame.",
+      "properties": {
+        "position": {
+          "$ref": "#/$defs/Position3D"
+        },
+        "speed_m_s": {
+          "exclusiveMinimum": 0,
+          "title": "Speed M S",
+          "type": "number"
+        }
+      },
+      "required": [
+        "speed_m_s",
+        "position"
+      ],
+      "title": "PlaceParameters",
+      "type": "object"
+    },
+    "Position3D": {
+      "additionalProperties": false,
+      "description": "Right-handed Cartesian position in meters, no implicit transforms.\n\nframe_id resolves to externally documented origin and axes. Calibration\nidentifies the transform provenance. Uncertainty is an isotropic standard\ndeviation in meters and is unknown when omitted.",
+      "properties": {
+        "calibration_id": {
+          "format": "uuid",
+          "title": "Calibration Id",
+          "type": "string"
+        },
+        "frame_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+          "title": "Frame Id",
+          "type": "string"
+        },
+        "uncertainty_m": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Uncertainty M"
+        },
+        "units": {
+          "const": "m",
+          "default": "m",
+          "title": "Units",
+          "type": "string"
+        },
+        "x": {
+          "title": "X",
+          "type": "number"
+        },
+        "y": {
+          "title": "Y",
+          "type": "number"
+        },
+        "z": {
+          "title": "Z",
+          "type": "number"
+        }
+      },
+      "required": [
+        "frame_id",
+        "calibration_id",
+        "x",
+        "y",
+        "z"
+      ],
+      "title": "Position3D",
+      "type": "object"
+    }
+  },
+  "$id": "https://github.com/arkabotics/Desk_companion/schemas/2.0.0/types/skill_invocation.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "discriminator": {
+    "mapping": {
+      "pick": "#/$defs/PickInvocation",
+      "place": "#/$defs/PlaceInvocation"
+    },
+    "propertyName": "skill"
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/PickInvocation"
+    },
+    {
+      "$ref": "#/$defs/PlaceInvocation"
+    }
+  ]
+}

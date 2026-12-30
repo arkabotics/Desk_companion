@@ -1,0 +1,23 @@
+{
+  "$comment": "Generated from Desk Companion Pydantic models for wire schema 2.0.0.",
+  "$id": "https://github.com/arkabotics/Desk_companion/schemas/2.0.0/types/restore_checkpoint_arguments.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Request to restore a specified checkpoint.",
+  "properties": {
+    "checkpoint_id": {
+      "format": "uuid",
+      "not": {
+        "const": "00000000-0000-0000-0000-000000000000"
+      },
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "title": "Checkpoint Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "checkpoint_id"
+  ],
+  "title": "RestoreCheckpointArguments",
+  "type": "object"
+}

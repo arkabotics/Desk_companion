@@ -1,0 +1,173 @@
+{
+  "$comment": "Generated from Desk Companion Pydantic models for wire schema 1.0.0.",
+  "$defs": {
+    "JsonValue": {},
+    "Source": {
+      "additionalProperties": false,
+      "description": "Origin and software/model version of evidence, scoped to a session.",
+      "properties": {
+        "component": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+          "title": "Component",
+          "type": "string"
+        },
+        "model_version": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model Version"
+        },
+        "session_id": {
+          "format": "uuid",
+          "title": "Session Id",
+          "type": "string"
+        },
+        "version": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "component",
+        "session_id",
+        "version"
+      ],
+      "title": "Source",
+      "type": "object"
+    }
+  },
+  "$id": "https://github.com/arkabotics/Desk_companion/schemas/1.0.0/action_request.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Proposal for later M12 parameter validation and M13 authorization.",
+  "properties": {
+    "action_id": {
+      "format": "uuid",
+      "title": "Action Id",
+      "type": "string"
+    },
+    "correlation_id": {
+      "format": "uuid",
+      "title": "Correlation Id",
+      "type": "string"
+    },
+    "deadline": {
+      "format": "date-time",
+      "title": "Deadline",
+      "type": "string"
+    },
+    "emitted_at": {
+      "format": "date-time",
+      "title": "Emitted At",
+      "type": "string"
+    },
+    "expected_effect": {
+      "maxLength": 2048,
+      "minLength": 1,
+      "title": "Expected Effect",
+      "type": "string"
+    },
+    "kind": {
+      "const": "action_request",
+      "title": "Kind",
+      "type": "string"
+    },
+    "message_id": {
+      "format": "uuid",
+      "title": "Message Id",
+      "type": "string"
+    },
+    "mode": {
+      "enum": [
+        "mock",
+        "simulation",
+        "physical"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
+    "parameters": {
+      "patternProperties": {
+        "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$": {
+          "$ref": "#/$defs/JsonValue"
+        }
+      },
+      "propertyNames": {
+        "maxLength": 128,
+        "minLength": 1
+      },
+      "title": "Parameters",
+      "type": "object"
+    },
+    "preconditions": {
+      "items": {
+        "maxLength": 2048,
+        "minLength": 1,
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Preconditions",
+      "type": "array"
+    },
+    "requested_by": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+      "title": "Requested By",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "skill": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+      "title": "Skill",
+      "type": "string"
+    },
+    "source": {
+      "$ref": "#/$defs/Source"
+    },
+    "target_object_id": {
+      "format": "uuid",
+      "title": "Target Object Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "message_id",
+    "correlation_id",
+    "emitted_at",
+    "source",
+    "kind",
+    "action_id",
+    "requested_by",
+    "skill",
+    "mode",
+    "target_object_id",
+    "parameters",
+    "preconditions",
+    "expected_effect",
+    "deadline"
+  ],
+  "title": "ActionRequest",
+  "type": "object"
+}

@@ -1,0 +1,137 @@
+{
+  "environment": {
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "logical_cpus_visible": 5,
+    "python": "CPython 3.12.14",
+    "versions": {
+      "pydantic": "2.14.4",
+      "pydantic-core": "2.50.5",
+      "annotated-types": "0.9.0",
+      "typing-extensions": "4.16.0",
+      "typing-inspection": "0.4.5"
+    }
+  },
+  "iterations": 10000,
+  "warmup": 1000,
+  "mix": [
+    "observation",
+    "detected_object",
+    "detected_object",
+    "detected_object",
+    "detected_object",
+    "detected_object",
+    "tracked_object",
+    "tracked_object",
+    "robot_action",
+    "hazard_event"
+  ],
+  "sizes_bytes": {
+    "observation": {
+      "payload": 539,
+      "envelope_with_payload": 980
+    },
+    "detected_object": {
+      "payload": 398,
+      "envelope_with_payload": 879
+    },
+    "tracked_object": {
+      "payload": 443,
+      "envelope_with_payload": 922
+    },
+    "robot_action": {
+      "payload": 706,
+      "envelope_with_payload": 1192
+    },
+    "hazard_event": {
+      "payload": 668,
+      "envelope_with_payload": 1152
+    }
+  },
+  "mixed_latency_ns": {
+    "construct": {
+      "p50": 15504,
+      "p95": 93802,
+      "p99": 552633
+    },
+    "encode": {
+      "p50": 27101,
+      "p95": 180642,
+      "p99": 762620
+    },
+    "decode": {
+      "p50": 32329,
+      "p95": 226392,
+      "p99": 1123764
+    },
+    "total": {
+      "p50": 80421,
+      "p95": 599854,
+      "p99": 1787514
+    }
+  },
+  "mixed_messages_per_second": [
+    6325.39676060669,
+    5685.243922451222,
+    5759.438023341703
+  ],
+  "detection_latency_ns": {
+    "construct": {
+      "p50": 10686,
+      "p95": 40992,
+      "p99": 406002
+    },
+    "encode": {
+      "p50": 20692,
+      "p95": 123516,
+      "p99": 667837
+    },
+    "decode": {
+      "p50": 24737,
+      "p95": 182756,
+      "p99": 845514
+    },
+    "total": {
+      "p50": 56966,
+      "p95": 485662,
+      "p99": 1346100
+    }
+  },
+  "detection_messages_per_second": [
+    7683.835920388169,
+    8595.807467628196,
+    6650.53844588156
+  ],
+  "perception": {
+    "frames": 150,
+    "fps": 30,
+    "messages_per_frame": 20,
+    "messages": 3000,
+    "messages_per_second": 600.0,
+    "late_frames": 12,
+    "burst_completion_ns": {
+      "p50": 7711864,
+      "p95": 73764892,
+      "p99": 176570394
+    }
+  },
+  "stress": {
+    "frames": 500,
+    "fps": 100,
+    "messages_per_frame": 50,
+    "messages": 25000,
+    "messages_per_second": 4280.537595558903,
+    "late_frames": 364,
+    "burst_completion_ns": {
+      "p50": 52726725,
+      "p95": 661837363,
+      "p99": 766620366
+    }
+  },
+  "mixed_tracemalloc_bytes": {
+    "baseline": 2600,
+    "midpoint_delta": 3582,
+    "final_delta": 4814,
+    "peak_delta": 22268
+  }
+}

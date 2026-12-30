@@ -1,0 +1,259 @@
+{
+  "$comment": "Generated from Desk Companion Pydantic models for wire schema 1.0.0.",
+  "$defs": {
+    "Position3D": {
+      "additionalProperties": false,
+      "description": "Right-handed Cartesian position in meters, no implicit transforms.\n\nframe_id resolves to externally documented origin and axes. Calibration\nidentifies the transform provenance. Uncertainty is an isotropic standard\ndeviation in meters and is unknown when omitted.",
+      "properties": {
+        "calibration_id": {
+          "format": "uuid",
+          "title": "Calibration Id",
+          "type": "string"
+        },
+        "frame_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+          "title": "Frame Id",
+          "type": "string"
+        },
+        "uncertainty_m": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Uncertainty M"
+        },
+        "units": {
+          "const": "m",
+          "default": "m",
+          "title": "Units",
+          "type": "string"
+        },
+        "x": {
+          "title": "X",
+          "type": "number"
+        },
+        "y": {
+          "title": "Y",
+          "type": "number"
+        },
+        "z": {
+          "title": "Z",
+          "type": "number"
+        }
+      },
+      "required": [
+        "frame_id",
+        "calibration_id",
+        "x",
+        "y",
+        "z"
+      ],
+      "title": "Position3D",
+      "type": "object"
+    },
+    "Source": {
+      "additionalProperties": false,
+      "description": "Origin and software/model version of evidence, scoped to a session.",
+      "properties": {
+        "component": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+          "title": "Component",
+          "type": "string"
+        },
+        "model_version": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model Version"
+        },
+        "session_id": {
+          "format": "uuid",
+          "title": "Session Id",
+          "type": "string"
+        },
+        "version": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "component",
+        "session_id",
+        "version"
+      ],
+      "title": "Source",
+      "type": "object"
+    },
+    "TrackReference": {
+      "additionalProperties": false,
+      "description": "Temporary ID, unique only within a source and acquisition session.",
+      "properties": {
+        "session_id": {
+          "format": "uuid",
+          "title": "Session Id",
+          "type": "string"
+        },
+        "source": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+          "title": "Source",
+          "type": "string"
+        },
+        "track_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+          "title": "Track Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "session_id",
+        "track_id"
+      ],
+      "title": "TrackReference",
+      "type": "object"
+    }
+  },
+  "$id": "https://github.com/arkabotics/Desk_companion/schemas/1.0.0/object_observation.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Evidence about an object. Identity association is optional and owned by M07.",
+  "properties": {
+    "confidence": {
+      "maximum": 1,
+      "minimum": 0,
+      "title": "Confidence",
+      "type": "number"
+    },
+    "correlation_id": {
+      "format": "uuid",
+      "title": "Correlation Id",
+      "type": "string"
+    },
+    "emitted_at": {
+      "format": "date-time",
+      "title": "Emitted At",
+      "type": "string"
+    },
+    "kind": {
+      "const": "object_observation",
+      "title": "Kind",
+      "type": "string"
+    },
+    "label": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+      "title": "Label",
+      "type": "string"
+    },
+    "message_id": {
+      "format": "uuid",
+      "title": "Message Id",
+      "type": "string"
+    },
+    "object_id": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Object Id"
+    },
+    "observed_at": {
+      "format": "date-time",
+      "title": "Observed At",
+      "type": "string"
+    },
+    "position": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Position3D"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "schema_version": {
+      "const": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "source": {
+      "$ref": "#/$defs/Source"
+    },
+    "state": {
+      "enum": [
+        "current",
+        "last_known"
+      ],
+      "title": "State",
+      "type": "string"
+    },
+    "track": {
+      "$ref": "#/$defs/TrackReference"
+    },
+    "valid_until": {
+      "format": "date-time",
+      "title": "Valid Until",
+      "type": "string"
+    },
+    "validity": {
+      "enum": [
+        "valid",
+        "invalid"
+      ],
+      "title": "Validity",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "message_id",
+    "correlation_id",
+    "emitted_at",
+    "source",
+    "kind",
+    "observed_at",
+    "valid_until",
+    "validity",
+    "state",
+    "track",
+    "label",
+    "confidence"
+  ],
+  "title": "ObjectObservation",
+  "type": "object"
+}

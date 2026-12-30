@@ -1,0 +1,94 @@
+[
+  {
+    "schema_version": "1.0.0",
+    "message_id": "00000000-0000-4000-8000-000000000001",
+    "correlation_id": "00000000-0000-4000-8000-000000000002",
+    "emitted_at": "2026-01-01T12:00:01Z",
+    "source": {
+      "component": "replay",
+      "session_id": "00000000-0000-4000-8000-000000000003",
+      "version": "1.0.0"
+    },
+    "kind": "object_observation",
+    "observed_at": "2026-01-01T12:00:00Z",
+    "valid_until": "2026-01-01T12:00:02Z",
+    "validity": "valid",
+    "state": "current",
+    "track": {
+      "source": "camera.front",
+      "session_id": "00000000-0000-4000-8000-000000000003",
+      "track_id": "17"
+    },
+    "label": "screwdriver",
+    "confidence": 0.9,
+    "position": {
+      "frame_id": "bench",
+      "calibration_id": "00000000-0000-4000-8000-000000000003",
+      "units": "m",
+      "x": 0.1,
+      "y": 0.2,
+      "z": 0.0
+    }
+  },
+  {
+    "schema_version": "1.0.0",
+    "message_id": "00000000-0000-4000-8000-000000000001",
+    "correlation_id": "00000000-0000-4000-8000-000000000002",
+    "emitted_at": "2026-01-01T12:00:01Z",
+    "source": {
+      "component": "replay",
+      "session_id": "00000000-0000-4000-8000-000000000003",
+      "version": "1.0.0"
+    },
+    "kind": "action_request",
+    "action_id": "00000000-0000-4000-8000-000000000001",
+    "requested_by": "user.local",
+    "skill": "pick",
+    "mode": "mock",
+    "target_object_id": "00000000-0000-4000-8000-000000000002",
+    "parameters": {
+      "speed_m_s": 0.1
+    },
+    "preconditions": [
+      "Target identity verified"
+    ],
+    "expected_effect": "Target at fixture location",
+    "deadline": "2026-01-01T12:00:05Z"
+  },
+  {
+    "schema_version": "1.0.0",
+    "message_id": "00000000-0000-4000-8000-000000000001",
+    "correlation_id": "00000000-0000-4000-8000-000000000002",
+    "emitted_at": "2026-01-01T12:00:01Z",
+    "source": {
+      "component": "replay",
+      "session_id": "00000000-0000-4000-8000-000000000003",
+      "version": "1.0.0"
+    },
+    "kind": "action_result",
+    "action_id": "00000000-0000-4000-8000-000000000001",
+    "attempt_id": "00000000-0000-4000-8000-000000000002",
+    "status": "verified",
+    "evidence_ids": [
+      "00000000-0000-4000-8000-000000000003"
+    ]
+  },
+  {
+    "schema_version": "1.0.0",
+    "message_id": "00000000-0000-4000-8000-000000000001",
+    "correlation_id": "00000000-0000-4000-8000-000000000002",
+    "emitted_at": "2026-01-01T12:00:01Z",
+    "source": {
+      "component": "replay",
+      "session_id": "00000000-0000-4000-8000-000000000003",
+      "version": "1.0.0"
+    },
+    "kind": "error_event",
+    "error": {
+      "code": "connection_lost",
+      "component": "mock",
+      "message": "No response received",
+      "retryable": false
+    }
+  }
+]

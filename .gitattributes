@@ -1,0 +1,2 @@
+# Match the byte-for-byte schema checks for the generated inspector on Windows.
+core/contracts/examples/contract_inspector/contract-inspector.html text eol=lf

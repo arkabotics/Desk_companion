@@ -10,6 +10,10 @@ This document describes the intended system. The [module map](MODULE_MAP.md)
 assigns ownership. The [roadmap](ROADMAP.md) defines what must be demonstrated
 and the [standards](ENGINEERING_STANDARDS.md) define the evidence to retain.
 
+The [M01.1 audit and contract specification](modules/M01.md) documents the
+repository baseline, the eight payload models and the v2 envelope.
+M01 validates messages independently of transport.
+
 ## Canonical monorepo
 
 The logical root below represents the existing checkout regardless of its
@@ -77,8 +81,9 @@ desk-companion/
 Keep validated, nonsecret configuration in `configs/`, developer automation in
 `scripts/` and repository workflows in `.github/`. Use `pyproject.toml` for
 Python project and tool configuration when Python development starts. Keep
-generated, sensitive and local files out of version control via `.gitignore`.
-There is no separate `foundational/` layer.
+sensitive data and transient outputs out of version control via `.gitignore`.
+Store published M01 schema artifacts under `core/contracts/schemas/` so consumers
+can pin the exact wire version. There is no separate `foundational/` layer.
 
 ## Development and deployment boundaries
 

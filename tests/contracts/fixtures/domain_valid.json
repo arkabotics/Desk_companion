@@ -1,0 +1,199 @@
+{
+  "observation": {
+    "observation_id": "00000000-0000-4000-8000-000000000005",
+    "sensor_id": "camera.front",
+    "sensor_type": "virtual_camera",
+    "modality": "virtual",
+    "source": {
+      "component": "virtual_workbench",
+      "session_id": "00000000-0000-4000-8000-000000000003",
+      "version": "scenario-1"
+    },
+    "frame_id": "camera.front.optical",
+    "evidence": {
+      "observed_at": "2026-01-01T12:00:00Z",
+      "valid_until": "2026-01-01T12:00:02Z",
+      "validity": "valid",
+      "state": "current"
+    },
+    "artifact": {
+      "artifact_id": "00000000-0000-4000-8000-000000000006",
+      "media_type": "image/png"
+    }
+  },
+  "detected_object": {
+    "detection_id": "00000000-0000-4000-8000-000000000007",
+    "observation_id": "00000000-0000-4000-8000-000000000005",
+    "label": "stm32_board",
+    "confidence": 0.91,
+    "evidence": {
+      "observed_at": "2026-01-01T12:00:00Z",
+      "valid_until": "2026-01-01T12:00:02Z",
+      "validity": "valid",
+      "state": "current"
+    },
+    "bbox": {
+      "units": "px",
+      "image_width": 640,
+      "image_height": 480,
+      "x": 100.5,
+      "y": 120,
+      "width": 80,
+      "height": 30
+    }
+  },
+  "tracked_object": {
+    "track": {
+      "source": "camera.front",
+      "session_id": "00000000-0000-4000-8000-000000000003",
+      "track_id": "T04"
+    },
+    "detection_ids": [
+      "00000000-0000-4000-8000-000000000007"
+    ],
+    "evidence": {
+      "observed_at": "2026-01-01T12:00:00Z",
+      "valid_until": "2026-01-01T12:00:02Z",
+      "validity": "valid",
+      "state": "current"
+    },
+    "association_confidence": 0.87,
+    "position": {
+      "frame_id": "bench",
+      "calibration_id": "00000000-0000-4000-8000-000000000009",
+      "units": "m",
+      "x": 0.2,
+      "y": 0.1,
+      "z": 0.0,
+      "uncertainty_m": 0.01
+    }
+  },
+  "world_object": {
+    "object_id": "00000000-0000-4000-8000-000000000008",
+    "revision": 3,
+    "class_id": "stm32_board",
+    "label": "STM32 board",
+    "observation_ids": [
+      "00000000-0000-4000-8000-000000000005"
+    ],
+    "evidence": {
+      "observed_at": "2026-01-01T12:00:00Z",
+      "valid_until": "2026-01-01T12:00:02Z",
+      "validity": "valid",
+      "state": "current"
+    },
+    "updated_at": "2026-01-01T12:00:01Z",
+    "location_state": "located",
+    "protected": false,
+    "position": {
+      "frame_id": "bench",
+      "calibration_id": "00000000-0000-4000-8000-000000000009",
+      "units": "m",
+      "x": 0.2,
+      "y": 0.1,
+      "z": 0.0,
+      "uncertainty_m": 0.01
+    },
+    "track": {
+      "source": "camera.front",
+      "session_id": "00000000-0000-4000-8000-000000000003",
+      "track_id": "T04"
+    },
+    "identity_confidence": 0.85
+  },
+  "user_intent": {
+    "intent_id": "00000000-0000-4000-8000-000000000010",
+    "request_id": "00000000-0000-4000-8000-000000000002",
+    "requester_id": "user.local",
+    "channel": "web",
+    "intent": "locate_object",
+    "object_refs": [
+      {
+        "object_id": null,
+        "description": "the STM32 board"
+      }
+    ],
+    "arguments": {},
+    "clarification_required": true,
+    "confidence": 0.72,
+    "context_revision": 3
+  },
+  "robot_action": {
+    "action_id": "00000000-0000-4000-8000-000000000011",
+    "intent_id": "00000000-0000-4000-8000-000000000012",
+    "idempotency_key": "00000000-0000-4000-8000-000000000013",
+    "invocation": {
+      "skill": "pick",
+      "skill_version": "1.0.0",
+      "parameters": {
+        "speed_m_s": 0.1
+      }
+    },
+    "mode": "mock",
+    "target_object_ids": [
+      "00000000-0000-4000-8000-000000000008"
+    ],
+    "world_revision": 42,
+    "evidence_ids": [
+      "00000000-0000-4000-8000-000000000005"
+    ],
+    "preconditions": [
+      "Target identified and current"
+    ],
+    "expected_effect": "Object held in the mock adapter",
+    "deadline": "2026-01-01T12:00:03Z"
+  },
+  "action_result": {
+    "action_id": "00000000-0000-4000-8000-000000000011",
+    "attempt_id": "00000000-0000-4000-8000-000000000014",
+    "status": "verified",
+    "completed_at": "2026-01-01T12:00:01Z",
+    "evidence_ids": [
+      "00000000-0000-4000-8000-000000000016"
+    ],
+    "result_data": {
+      "object_id": "00000000-0000-4000-8000-000000000008",
+      "position": {
+        "frame_id": "bench",
+        "calibration_id": "00000000-0000-4000-8000-000000000009",
+        "units": "m",
+        "x": 0.2,
+        "y": 0.1,
+        "z": 0.0,
+        "uncertainty_m": 0.01
+      }
+    }
+  },
+  "hazard_event": {
+    "hazard_id": "00000000-0000-4000-8000-000000000015",
+    "revision": 1,
+    "category": "restricted_zone_intrusion",
+    "severity": "critical",
+    "state": "active",
+    "evidence": {
+      "observed_at": "2026-01-01T12:00:00Z",
+      "valid_until": "2026-01-01T12:00:02Z",
+      "validity": "valid",
+      "state": "current"
+    },
+    "observation_ids": [
+      "00000000-0000-4000-8000-000000000005"
+    ],
+    "affected_object_ids": [
+      "00000000-0000-4000-8000-000000000008"
+    ],
+    "affected_action_ids": [
+      "00000000-0000-4000-8000-000000000011"
+    ],
+    "zone_ids": [
+      "robot.restricted"
+    ],
+    "confidence": 0.94,
+    "summary": "An object is inside the restricted region",
+    "diagnostic": {
+      "code": "zone.occupied",
+      "component": "supervisor",
+      "detail": "Occupancy evidence was reported for the restricted zone"
+    }
+  }
+}

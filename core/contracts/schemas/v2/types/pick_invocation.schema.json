@@ -1,0 +1,48 @@
+{
+  "$comment": "Generated from Desk Companion Pydantic models for wire schema 2.0.0.",
+  "$defs": {
+    "PickParameters": {
+      "additionalProperties": false,
+      "description": "Parameters for picking a target object.",
+      "properties": {
+        "speed_m_s": {
+          "exclusiveMinimum": 0,
+          "title": "Speed M S",
+          "type": "number"
+        }
+      },
+      "required": [
+        "speed_m_s"
+      ],
+      "title": "PickParameters",
+      "type": "object"
+    }
+  },
+  "$id": "https://github.com/arkabotics/Desk_companion/schemas/2.0.0/types/pick_invocation.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "parameters": {
+      "$ref": "#/$defs/PickParameters"
+    },
+    "skill": {
+      "const": "pick",
+      "title": "Skill",
+      "type": "string"
+    },
+    "skill_version": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+      "title": "Skill Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "skill",
+    "skill_version",
+    "parameters"
+  ],
+  "title": "PickInvocation",
+  "type": "object"
+}

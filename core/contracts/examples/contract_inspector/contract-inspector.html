@@ -1,0 +1,1204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Contract Inspector · Desk Companion</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --page: #10151e;
+    --surface: #171f2b;
+    --raised: #202a38;
+    --border: #333f51;
+    --text: #f1f5fa;
+    --muted: #b5c2d3;
+    --accent: #8bd9ee;
+    --accepted: #91e4bd;
+    --accepted-bg: #18332e;
+    --rejected: #ffb4b7;
+    --rejected-bg: #37232d;
+    --code: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font: 100%/1.55 system-ui, -apple-system, sans-serif;
+    background: var(--page);
+    color: var(--text);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  h1, h2, h3, p, dl, dd { margin: 0; }
+  a { color: var(--accent); text-underline-offset: .2em; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+  .shell { max-width: 76rem; padding: 0 clamp(1rem, 4vw, 3rem); margin: 0 auto; }
+  .masthead {
+    border-bottom: 1px solid var(--border);
+    background: #131a25;
+  }
+  .masthead .shell {
+    display: flex;
+    min-height: 4rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+  }
+  .brand { display: flex; align-items: center; gap: .65rem; font-weight: 680; }
+  .brand-mark {
+    width: 1.4rem;
+    height: 1.4rem;
+    border-radius: .34rem;
+    border: 1px solid var(--accent);
+    display: grid;
+    place-items: center;
+    background: #1d3442;
+  }
+  .brand-mark::after { content: ""; width: .65rem; height: .4rem; border: solid var(--accent); border-width: 1px 0; }
+  .mode, .status {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    font-size: .75rem;
+    line-height: 1.3;
+    font-weight: 650;
+    padding: .22rem .58rem;
+    white-space: nowrap;
+  }
+  .mode { background: #233644; color: var(--accent); border: 1px solid #385162; }
+  .hero { padding: clamp(2rem, 5vw, 4rem) 0 1.6rem; }
+  h1 { font-size: clamp(2.2rem, 6vw, 3.65rem); line-height: 1.1; letter-spacing: -.045em; }
+  .hero p { max-width: 42rem; margin-top: .85rem; color: var(--muted); }
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .7rem;
+    margin-bottom: 1.6rem;
+  }
+  .metric { background: var(--surface); padding: .8rem clamp(.6rem, 2vw, 1.2rem); border: 1px solid var(--border); border-radius: .65rem; }
+  .metric dt { color: var(--muted); font-size: .82rem; }
+  .metric dd { font-size: clamp(1.55rem, 5vw, 2rem); font-weight: 690; line-height: 1.3; font-variant-numeric: tabular-nums; }
+  .metric.approved dd { color: var(--accepted); }
+  .metric.denied dd { color: var(--rejected); }
+  .layout { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(16rem, 1fr); align-items: start; gap: 1rem; padding-bottom: 3rem; }
+  .panel { min-width: 0; background: var(--surface); border: 1px solid var(--border); border-radius: .8rem; }
+  .panel-heading { padding: 1rem 1.1rem; border-bottom: 1px solid var(--border); }
+  .panel-heading h2 { font-size: 1.12rem; letter-spacing: -.015em; }
+  .panel-heading p { margin-top: .2rem; color: var(--muted); font-size: .86rem; }
+  .filters { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; padding: .65rem .8rem; margin: 0; border: 0; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+  .filters label { padding: .32rem .68rem; color: var(--muted); font-size: .81rem; border: 1px solid transparent; border-radius: .33rem; cursor: pointer; }
+  .filters input:checked + label { background: var(--raised); color: var(--text); border-color: var(--border); }
+  .filters input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .activity:has(#filter-accepted:checked) .message.rejected,
+  .activity:has(#filter-rejected:checked) .message.accepted { display: none; }
+  .activity .message:has(.message-body:target) > summary { background: #293949; }
+  .message { border-top: 1px solid var(--border); }
+  .message summary {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: .7rem;
+    padding: .65rem .9rem;
+    cursor: pointer;
+    list-style: none;
+  }
+  .message summary::-webkit-details-marker { display: none; }
+  .message summary::after {
+    content: "";
+    width: .42rem;
+    height: .42rem;
+    border: solid var(--muted);
+    border-width: 0 1px 1px 0;
+    transform: rotate(45deg);
+    margin: 0 .2rem .2rem 0;
+  }
+  .message[open] summary::after { transform: rotate(225deg); margin-bottom: -.2rem; }
+  .message summary:hover, .message[open] summary { background: var(--raised); }
+  .message summary:focus-visible { outline-offset: -3px; }
+  .message:last-child summary { border-radius: 0 0 .75rem .75rem; }
+  .marker {
+    display: grid;
+    place-items: center;
+    width: 1.2rem;
+    height: 1.2rem;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    color: var(--accepted);
+    font-size: .76rem;
+    line-height: 1;
+  }
+  .rejected .marker { color: var(--rejected); }
+  .message-heading { min-width: 0; overflow-wrap: anywhere; }
+  .message-heading strong { display: block; font-size: .93rem; }
+  .message-heading > span { display: block; color: var(--muted); font-size: .77rem; }
+  .status.accepted { color: var(--accepted); background: var(--accepted-bg); }
+  .status.rejected { color: var(--rejected); background: var(--rejected-bg); }
+  .message-body { padding: 1rem; scroll-margin-top: 1rem; }
+  .metadata { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem 1rem; margin-bottom: .95rem; }
+  .metadata .correlation { grid-column: 1 / -1; }
+  dt { color: var(--muted); }
+  .metadata dt { font-size: .76rem; }
+  .metadata dd { font-size: .84rem; }
+  dd, code { overflow-wrap: anywhere; }
+  code { font: .92em/1.5 var(--code); }
+  .message-body h3 { font-size: .86rem; margin-bottom: .45rem; }
+  pre {
+    margin: 0;
+    padding: .8rem;
+    max-height: 23rem;
+    overflow: auto;
+    white-space: pre;
+    border: 1px solid var(--border);
+    border-radius: .45rem;
+    background: #101722;
+    color: #dbe9f8;
+    font: .82rem/1.55 var(--code);
+  }
+  pre code { font: inherit; overflow-wrap: normal; }
+  .error-panel {
+    background: var(--rejected-bg);
+    border: 1px solid #71404e;
+    border-radius: .5rem;
+    padding: .75rem .85rem;
+    margin: 0 0 1rem;
+    font-size: .86rem;
+  }
+  .error-panel h3 { color: var(--rejected); }
+  .error-panel p + p { margin-top: .4rem; }
+  .error-fields { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .22rem .75rem; margin-top: .6rem; }
+  .faults { list-style: none; padding: 0 .95rem; margin: 0; }
+  .faults li { padding: .7rem .15rem; overflow-wrap: anywhere; }
+  .faults li + li { border-top: 1px solid var(--border); }
+  .faults a { font-size: .87rem; }
+  .faults code { display: block; color: var(--muted); font-size: .73rem; margin-top: .22rem; }
+  .delivery { padding: .85rem 1.1rem; border-top: 1px solid var(--border); color: var(--muted); font-size: .83rem; }
+  .delivery strong { color: var(--accepted); }
+  @media (max-width: 52rem) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .faults { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: .85rem; }
+    .faults li + li { border-top: 0; }
+  }
+  @media (max-width: 30rem) {
+    .error-fields, .metadata { grid-template-columns: minmax(0, 1fr); }
+    .error-fields dd + dt { margin-top: .25rem; }
+    .message summary { gap: .45rem; padding: .6rem .7rem; }
+    .metrics { gap: .4rem; }
+  }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="shell">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span>Desk Companion</div>
+    <span class="mode">Mock mode</span>
+  </div>
+</header>
+<main class="shell" id="main">
+  <div class="hero">
+    <h1>Contract Inspector</h1>
+    <p>Follow a scripted STM32 board move from a simulated camera capture to a mock completion. Every message goes through the M01 decoder before delivery.</p>
+  </div>
+  <dl class="metrics" aria-label="Validation totals">
+    <div class="metric"><dt>Messages</dt><dd>13</dd></div>
+    <div class="metric approved"><dt>Accepted</dt><dd>9</dd></div>
+    <div class="metric denied"><dt>Rejected</dt><dd>4</dd></div>
+  </dl>
+  <div class="layout">
+    <section class="panel activity" aria-labelledby="activity">
+      <header class="panel-heading">
+        <h2 id="activity">Message activity</h2>
+        <p>Wire schema 2.0.0 · Expand a message to inspect its JSON.</p>
+      </header>
+      <fieldset class="filters">
+        <legend class="visually-hidden">Filter messages by validation status</legend>
+        <input class="visually-hidden" type="radio" name="filter" id="filter-all" checked><label for="filter-all">All messages</label>
+        <input class="visually-hidden" type="radio" name="filter" id="filter-accepted"><label for="filter-accepted">Accepted</label>
+        <input class="visually-hidden" type="radio" name="filter" id="filter-rejected"><label for="filter-rejected">Rejected</label>
+      </fieldset>
+      <div class="message-list">
+
+      <details class="message accepted" id="message-1">
+        <summary>
+          <span class="marker" aria-hidden="true">✓</span>
+          <span class="message-heading">
+            <strong>Simulated camera capture</strong>
+            <span><code>observation</code> <span aria-hidden="true">·</span> mock.camera</span>
+          </span>
+          <span class="status accepted">Accepted</span>
+        </summary>
+        <div class="message-body" id="payload-1">
+          <dl class="metadata">
+            <div><dt>Message type</dt><dd><code>observation</code></dd></div>
+            <div><dt>Schema version</dt><dd><code>2.0.0</code></dd></div>
+            <div><dt>Source module</dt><dd>mock.camera</dd></div>
+            <div><dt>Timestamp (UTC)</dt>
+              <dd><time datetime="2026-01-15T09:30:00Z">2026-01-15T09:30:00Z</time></dd></div>
+            <div class="correlation"><dt>Correlation ID</dt>
+              <dd><code>00000000-0000-0000-0000-00000000000b</code></dd></div>
+          </dl>
+
+          <h3 id="json-1">Message JSON</h3>
+          <pre tabindex="0" role="region"
+               aria-labelledby="json-1"><code>{
+  &quot;causation_id&quot;: null,
+  &quot;clock&quot;: {
+    &quot;clock_id&quot;: &quot;00000000-0000-0000-0000-00000000000c&quot;,
+    &quot;domain&quot;: &quot;scenario&quot;
+  },
+  &quot;correlation_id&quot;: &quot;00000000-0000-0000-0000-00000000000b&quot;,
+  &quot;message_id&quot;: &quot;00000000-0000-0000-0000-000000000064&quot;,
+  &quot;message_type&quot;: &quot;observation&quot;,
+  &quot;payload&quot;: {
+    &quot;artifact&quot;: {
+      &quot;artifact_id&quot;: &quot;00000000-0000-0000-0000-000000000012&quot;,
+      &quot;media_type&quot;: &quot;image/png&quot;
+    },
+    &quot;evidence&quot;: {
+      &quot;observed_at&quot;: &quot;2026-01-15T09:30:00Z&quot;,
+      &quot;state&quot;: &quot;current&quot;,
+      &quot;valid_until&quot;: &quot;2026-01-15T09:30:30Z&quot;,
+      &quot;validity&quot;: &quot;valid&quot;
+    },
+    &quot;frame_id&quot;: &quot;demo.camera.optical&quot;,
+    &quot;measurements&quot;: [],
+    &quot;modality&quot;: &quot;virtual&quot;,
+    &quot;observation_id&quot;: &quot;00000000-0000-0000-0000-00000000000e&quot;,
+    &quot;sensor_id&quot;: &quot;demo.camera.front&quot;,
+    &quot;sensor_type&quot;: &quot;virtual_camera&quot;,
+    &quot;source&quot;: {
+      &quot;component&quot;: &quot;mock.camera&quot;,
+      &quot;model_version&quot;: null,
+      &quot;session_id&quot;: &quot;00000000-0000-0000-0000-00000000000a&quot;,
+      &quot;version&quot;: &quot;fixture-1&quot;
+    }
+  },
+  &quot;schema_version&quot;: &quot;2.0.0&quot;,
+  &quot;source&quot;: {
+    &quot;component&quot;: &quot;mock.camera&quot;,
+    &quot;model_version&quot;: null,
+    &quot;session_id&quot;: &quot;00000000-0000-0000-0000-00000000000a&quot;,
+    &quot;version&quot;: &quot;fixture-1&quot;
+  },
+  &quot;timestamp&quot;: &quot;2026-01-15T09:30:00Z&quot;
+}</code></pre>
+        </div>
+      </details>
+
+      <details class="message accepted" id="message-2">
+        <summary>
+          <span class="marker" aria-hidden="true">✓</span>
+          <span class="message-heading">
+            <strong>STM32 board detected</strong>
+            <span><code>detected_object</code> <span aria-hidden="true">·</span> mock.detector</span>
+          </span>
+          <span class="status accepted">Accepted</span>
+        </summary>
+        <div class="message-body" id="payload-2">
+          <dl class="metadata">
+            <div><dt>Message type</dt><dd><code>detected_object</code></dd></div>
+            <div><dt>Schema version</dt><dd><code>2.0.0</code></dd></div>
+            <div><dt>Source module</dt><dd>mock.detector</dd></div>
+            <div><dt>Timestamp (UTC)</dt>
+              <dd><time datetime="2026-01-15T09:30:01Z">2026-01-15T09:30:01Z</time></dd></div>
+            <div class="correlation"><dt>Correlation ID</dt>
+              <dd><code>00000000-0000-0000-0000-00000000000b</code></dd></div>
+          </dl>
+
+          <h3 id="json-2">Message JSON</h3>
+          <pre tabindex="0" role="region"
+               aria-labelledby="json-2"><code>{
+  &quot;causation_id&quot;: &quot;00000000-0000-0000-0000-000000000064&quot;,
+  &quot;clock&quot;: {
+    &quot;clock_id&quot;: &quot;00000000-0000-0000-0000-00000000000c&quot;,
+    &quot;domain&quot;: &quot;scenario&quot;
+  },
+  &quot;correlation_id&quot;: &quot;00000000-0000-0000-0000-00000000000b&quot;,
+  &quot;message_id&quot;: &quot;00000000-0000-0000-0000-000000000065&quot;,
+  &quot;message_type&quot;: &quot;detected_object&quot;,
+  &quot;payload&quot;: {
+    &quot;bbox&quot;: {
+      &quot;height&quot;: 52.0,
+      &quot;image_height&quot;: 480,
+      &quot;image_width&quot;: 640,
+      &quot;units&quot;: &quot;px&quot;,
+      &quot;width&quot;: 112.0,
+      &quot;x&quot;: 120.0,
+      &quot;y&quot;: 190.0
+    },
+    &quot;confidence&quot;: 0.96,
+    &quot;detection_id&quot;: &quot;00000000-0000-0000-0000-00000000000f&quot;,
+    &quot;evidence&quot;: {
+      &quot;observed_at&quot;: &quot;2026-01-15T09:30:00Z&quot;,
+      &quot;state&quot;: &quot;current&quot;,
+      &quot;valid_until&quot;: &quot;2026-01-15T09:30:30Z&quot;,
+      &quot;validity&quot;: &quot;valid&quot;
+    },
+    &quot;label&quot;: &quot;stm32_board&quot;,
+    &quot;observation_id&quot;: &quot;00000000-0000-0000-0000-00000000000e&quot;,
+    &quot;position&quot;: null
+  },
+  &quot;schema_version&quot;: &quot;2.0.0&quot;,
+  &quot;source&quot;: {
+    &quot;component&quot;: &quot;mock.detector&quot;,
+    &quot;model_version&quot;: null,
+    &quot;session_id&quot;: &quot;00000000-0000-0000-0000-00000000000a&quot;,
+    &quot;version&quot;: &quot;fixture-1&quot;
+  },
+  &quot;timestamp&quot;: &quot;2026-01-15T09:30:01Z&quot;
+}</code></pre>
+        </div>
+      </details>
+
+      <details class="message accepted" id="message-3">
+        <summary>
+          <span class="marker" aria-hidden="true">✓</span>
+          <span class="message-heading">
+            <strong>Board associated with track T04</strong>
+            <span><code>tracked_object</code> <span aria-hidden="true">·</span> mock.tracker</span>
+          </span>
+          <span class="status accepted">Accepted</span>
+        </summary>
+        <div class="message-body" id="payload-3">
+          <dl class="metadata">
+            <div><dt>Message type</dt><dd><code>tracked_object</code></dd></div>
+            <div><dt>Schema version</dt><dd><code>2.0.0</code></dd></div>
+            <div><dt>Source module</dt><dd>mock.tracker</dd></div>
+            <div><dt>Timestamp (UTC)</dt>
+              <dd><time datetime="2026-01-15T09:30:02Z">2026-01-15T09:30:02Z</time></dd></div>
+            <div class="correlation"><dt>Correlation ID</dt>
+              <dd><code>00000000-0000-0000-0000-00000000000b</code></dd></div>
+          </dl>
+
+          <h3 id="json-3">Message JSON</h3>
+          <pre tabindex="0" role="region"
+               aria-labelledby="json-3"><code>{
+  &quot;causation_id&quot;: &quot;00000000-0000-0000-0000-000000000065&quot;,
+  &quot;clock&quot;: {
+    &quot;clock_id&quot;: &quot;00000000-0000-0000-0000-00000000000c&quot;,
+    &quot;domain&quot;: &quot;scenario&quot;
+  },
+  &quot;correlation_id&quot;: &quot;00000000-0000-0000-0000-00000000000b&quot;,
+  &quot;message_id&quot;: &quot;00000000-0000-0000-0000-000000000066&quot;,
+  &quot;message_type&quot;: &quot;tracked_object&quot;,
+  &quot;payload&quot;: {
+    &quot;association_confidence&quot;: 0.91,
+    &quot;bbox&quot;: {
+      &quot;height&quot;: 52.0,
+      &quot;image_height&quot;: 480,
+      &quot;image_width&quot;: 640,
+      &quot;units&quot;: &quot;px&quot;,
+      &quot;width&quot;: 112.0,
+      &quot;x&quot;: 120.0,
+      &quot;y&quot;: 190.0
+    },
+    &quot;detection_ids&quot;: [
+      &quot;00000000-0000-0000-0000-00000000000f&quot;
+    ],
+    &quot;evidence&quot;: {
+      &quot;observed_at&quot;: &quot;2026-01-15T09:30:00Z&quot;,
+      &quot;state&quot;: &quot;current&quot;,
+      &quot;valid_until&quot;: &quot;2026-01-15T09:30:30Z&quot;,
+      &quot;validity&quot;: &quot;valid&quot;
+    },
+    &quot;position&quot;: null,
+    &quot;track&quot;: {
+      &quot;session_id&quot;: &quot;00000000-0000-0000-0000-00000000000a&quot;,
+      &quot;source&quot;: &quot;demo.camera.front&quot;,
+      &quot;track_id&quot;: &quot;T04&quot;
+    }
+  },
+  &quot;schema_version&quot;: &quot;2.0.0&quot;,
+  &quot;source&quot;: {
+    &quot;component&quot;: &quot;mock.tracker&quot;,
+    &quot;model_version&quot;: null,
+    &quot;session_id&quot;: &quot;00000000-0000-0000-0000-00000000000a&quot;,
+    &quot;version&quot;: &quot;fixture-1&quot;
+  },
+  &quot;timestamp&quot;: &quot;2026-01-15T09:30:02Z&quot;
+}</code></pre>
+        </div>
+      </details>
+
+      <details class="message accepted" id="message-4">
+        <summary>
+          <span class="marker" aria-hidden="true">✓</span>
+          <span class="message-heading">
+            <strong>Persistent STM32 board record</strong>
+            <span><code>world_object</code> <span aria-hidden="true">·</span> mock.world_model</span>
+          </span>
+          <span class="status accepted">Accepted</span>
+        </summary>
+        <div class="message-body" id="payload-4">
+          <dl class="metadata">
+            <div><dt>Message type</dt><dd><code>world_object</code></dd></div>
+            <div><dt>Schema version</dt><dd><code>2.0.0</code></dd></div>
+            <div><dt>Source module</dt><dd>mock.world_model</dd></div>
+            <div><dt>Timestamp (UTC)</dt>
+              <dd><time datetime="2026-01-15T09:30:03Z">2026-01-15T09:30:03Z</time></dd></div>
+            <div class="correlation"><dt>Correlation ID</dt>
+              <dd><code>00000000-0000-0000-0000-00000000000b</code></dd></div>
+          </dl>
+
+          <h3 id="json-4">Message JSON</h3>
+          <pre tabindex="0" role="region"
+               aria-labelledby="json-4"><code>{
+  &quot;causation_id&quot;: &quot;00000000-0000-0000-0000-000000000066&quot;,
+  &quot;clock&quot;: {
+    &quot;clock_id&quot;: &quot;00000000-0000-0000-0000-00000000000c&quot;,
+    &quot;domain&quot;: &quot;scenario&quot;
+  },
+  &quot;correlation_id&quot;: &quot;00000000-0000-0000-0000-00000000000b&quot;,
+  &quot;message_id&quot;: &quot;00000000-0000-0000-0000-000000000067&quot;,
+  &quot;message_type&quot;: &quot;world_object&quot;,
+  &quot;payload&quot;: {
+    &quot;class_id&quot;: &quot;stm32_board&quot;,
+    &quot;evidence&quot;: {
+      &quot;observed_at&quot;: &quot;2026-01-15T09:30:00Z&quot;,
+      &quot;state&quot;: &quot;current&quot;,
+      &quot;valid_until&quot;: &quot;2026-01-15T09:30:30Z&quot;,
+      &quot;validity&quot;: &quot;valid&quot;
+    },
+    &quot;identity_confidence&quot;: null,
+    &quot;label&quot;: &quot;STM32 board&quot;,
+    &quot;location_state&quot;: &quot;located&quot;,
+    &quot;object_id&quot;: &quot;00000000-0000-0000-0000-00000000000d&quot;,
+    &quot;observation_ids&quot;: [
+      &quot;00000000-0000-0000-0000-00000000000e&quot;
+    ],
+    &quot;position&quot;: {
+      &quot;calibration_id&quot;: &quot;00000000-0000-0000-0000-000000000011&quot;,
+      &quot;frame_id&quot;: &quot;demo.bench&quot;,
+      &quot;uncertainty_m&quot;: null,
+      &quot;units&quot;: &quot;m&quot;,
+      &quot;x&quot;: 0.22,
+      &quot;y&quot;: 0.14,
+      &quot;z&quot;: 0.0
+    },
+    &quot;protected&quot;: false,
+    &quot;revision&quot;: 1,
+    &quot;track&quot;: {
+      &quot;session_id&quot;: &quot;00000000-0000-0000-0000-00000000000a&quot;,
+      &quot;source&quot;: &quot;demo.camera.front&quot;,
+      &quot;track_id&quot;: &quot;T04&quot;
+    },
+    &quot;updated_at&quot;: &quot;2026-01-15T09:30:03Z&quot;
+  },
+  &quot;schema_version&quot;: &quot;2.0.0&quot;,
+  &quot;source&quot;: {
+    &quot;component&quot;: &quot;mock.world_model&quot;,
+    &quot;model_version&quot;: null,
+    &quot;session_id&quot;: &quot;00000000-0000-0000-0000-00000000000a&quot;,
+    &quot;version&quot;: &quot;fixture-1&quot;
+  },
+  &quot;timestamp&quot;: &quot;2026-01-15T09:30:03Z&quot;
+}</code></pre>
+        </div>
+      </details>
+
+      <details class="message accepted" id="message-5">
+        <summary>
+          <span class="marker" aria-hidden="true">✓</span>
+          <span class="message-heading">
+            <strong>Request move to saved tray</strong>
+            <span><code>user_intent</code> <span aria-hidden="true">·</span> mock.user_input</span>
+          </span>
+          <span class="status accepted">Accepted</span>
+        </summary>
+        <div class="message-body" id="payload-5">
+          <dl class="metadata">
+            <div><dt>Message type</dt><dd><code>user_intent</code></dd></div>
+            <div><dt>Schema version</dt><dd><code>2.0.0</code></dd></div>
+            <div><dt>Source module</dt><dd>mock.user_input</dd></div>
+            <div><dt>Timestamp (UTC)</dt>
+              <dd><time datetime="2026-01-15T09:30:04Z">2026-01-15T09:30:04Z</time></dd></div>
+            <div class="correlation"><dt>Correlation ID</dt>
+              <dd><code>00000000-0000-0000-0000-00000000000b</code></dd></div>
+          </dl>
+
+          <h3 id="json-5">Message JSON</h3>
+          <pre tabindex="0" role="region"
+               aria-labelledby="json-5"><code>{
+  &quot;causation_id&quot;: &quot;00000000-0000-0000-0000-000000000067&quot;,
+  &quot;clock&quot;: {
+    &quot;clock_id&quot;: &quot;00000000-0000-0000-0000-00000000000c&quot;,
+    &quot;domain&quot;: &quot;scenario&quot;
+  },
+  &quot;correlation_id&quot;: &quot;00000000-0000-0000-0000-00000000000b&quot;,
+  &quot;message_id&quot;: &quot;00000000-0000-0000-0000-000000000068&quot;,
+  &quot;message_type&quot;: &quot;user_intent&quot;,
+  &quot;payload&quot;: {
+    &quot;arguments&quot;: {
+      &quot;checkpoint_id&quot;: &quot;00000000-0000-0000-0000-000000000013&quot;
+    },
+    &quot;channel&quot;: &quot;web&quot;,
+    &quot;clarification_required&quot;: false,
+    &quot;confidence&quot;: null,
+    &quot;context_revision&quot;: 1,
+    &quot;intent&quot;: &quot;restore_checkpoint&quot;,
+    &quot;intent_id&quot;: &quot;00000000-0000-0000-0000-000000000010&quot;,
+    &quot;object_refs&quot;: [
+      {
+        &quot;description&quot;: &quot;STM32 board&quot;,
+        &quot;object_id&quot;: &quot;00000000-0000-0000-0000-00000000000d&quot;
+      }
+    ],
+    &quot;request_id&quot;: &quot;00000000-0000-0000-0000-00000000000b&quot;,
+    &quot;requester_id&quot;: &quot;demo.operator&quot;
+  },
+  &quot;schema_version&quot;: &quot;2.0.0&quot;,
+  &quot;source&quot;: {
+    &quot;component&quot;: &quot;mock.user_input&quot;,
+    &quot;model_version&quot;: null,
+    &quot;session_id&quot;: &quot;00000000-0000-0000-0000-00000000000a&quot;,
+    &quot;version&quot;: &quot;fixture-1&quot;
+  },
+  &quot;timestamp&quot;: &quot;2026-01-15T09:30:04Z&quot;
+}</code></pre>
+        </div>
+      </details>
+
+      <details class="message accepted" id="message-6">
+        <summary>
+          <span class="marker" aria-hidden="true">✓</span>
+          <span class="message-heading">
+            <strong>Scripted pick request</strong>
+            <span><code>robot_action</code> <span aria-hidden="true">·</span> mock.scripted_actions</span>
+          </span>
+          <span class="status accepted">Accepted</span>
+        </summary>
+        <div class="message-body" id="payload-6">
+          <dl class="metadata">
+            <div><dt>Message type</dt><dd><code>robot_action</code></dd></div>
+            <div><dt>Schema version</dt><dd><code>2.0.0</code></dd></div>
+            <div><dt>Source module</dt><dd>mock.scripted_actions</dd></div>
+            <div><dt>Timestamp (UTC)</dt>
+              <dd><time datetime="2026-01-15T09:30:05Z">2026-01-15T09:30:05Z</time></dd></div>
+            <div class="correlation"><dt>Correlation ID</dt>
+              <dd><code>00000000-0000-0000-0000-00000000000b</code></dd></div>
+          </dl>
+
+          <h3 id="json-6">Message JSON</h3>
+          <pre tabindex="0" role="region"
+               aria-labelledby="json-6"><code>{
+  &quot;causation_id&quot;: &quot;00000000-0000-0000-0000-000000000068&quot;,
+  &quot;clock&quot;: {
+    &quot;clock_id&quot;: &quot;00000000-0000-0000-0000-00000000000c&quot;,
+    &quot;domain&quot;: &quot;scenario&quot;
+  },
+  &quot;correlation_id&quot;: &quot;00000000-0000-0000-0000-00000000000b&quot;,
+  &quot;message_id&quot;: &quot;00000000-0000-0000-0000-000000000069&quot;,
+  &quot;message_type&quot;: &quot;robot_action&quot;,
+  &quot;payload&quot;: {
+    &quot;action_id&quot;: &quot;00000000-0000-0000-0000-0000000000c9&quot;,
+    &quot;deadline&quot;: &quot;2026-01-15T09:30:20Z&quot;,
+    &quot;evidence_ids&quot;: [
+      &quot;00000000-0000-0000-0000-00000000000e&quot;
+    ],
+    &quot;expected_effect&quot;: &quot;Fixture board held after the mock pick.&quot;,
+    &quot;idempotency_key&quot;: &quot;00000000-0000-0000-0000-0000000000d3&quot;,
+    &quot;intent_id&quot;: &quot;00000000-0000-0000-0000-000000000010&quot;,
+    &quot;invocation&quot;: {
+      &quot;parameters&quot;: {
+        &quot;speed_m_s&quot;: 0.05
+      },
+      &quot;skill&quot;: &quot;pick&quot;,
+      &quot;skill_version&quot;: &quot;fixture-1&quot;
+    },
+    &quot;mode&quot;: &quot;mock&quot;,
+    &quot;preconditions&quot;: [
+      &quot;Use the scripted STM32 fixture only.&quot;
+    ],
+    &quot;target_object_ids&quot;: [
+      &quot;00000000-0000-0000-0000-00000000000d&quot;
+    ],
+    &quot;world_revision&quot;: 1
+  },
+  &quot;schema_version&quot;: &quot;2.0.0&quot;,
+  &quot;source&quot;: {
+    &quot;component&quot;: &quot;mock.scripted_actions&quot;,
+    &quot;model_version&quot;: null,
+    &quot;session_id&quot;: &quot;00000000-0000-0000-0000-00000000000a&quot;,
+    &quot;version&quot;: &quot;fixture-1&quot;
+  },
+  &quot;timestamp&quot;: &quot;2026-01-15T09:30:05Z&quot;
+}</code></pre>
+        </div>
+      </details>
+
+      <details class="message accepted" id="message-7">
+        <summary>
+          <span class="marker" aria-hidden="true">✓</span>
+          <span class="message-heading">
+            <strong>Scripted place request</strong>
+            <span><code>robot_action</code> <span aria-hidden="true">·</span> mock.scripted_actions</span>
+          </span>
+          <span class="status accepted">Accepted</span>
+        </summary>
+        <div class="message-body" id="payload-7">
+          <dl class="metadata">
+            <div><dt>Message type</dt><dd><code>robot_action</code></dd></div>
+            <div><dt>Schema version</dt><dd><code>2.0.0</code></dd></div>
+            <div><dt>Source module</dt><dd>mock.scripted_actions</dd></div>
+            <div><dt>Timestamp (UTC)</dt>
+              <dd><time datetime="2026-01-15T09:30:06Z">2026-01-15T09:30:06Z</time></dd></div>
+            <div class="correlation"><dt>Correlation ID</dt>
+              <dd><code>00000000-0000-0000-0000-00000000000b</code></dd></div>
+          </dl>
+
+          <h3 id="json-7">Message JSON</h3>
+          <pre tabindex="0" role="region"
+               aria-labelledby="json-7"><code>{
+  &quot;causation_id&quot;: &quot;00000000-0000-0000-0000-000000000069&quot;,
+  &quot;clock&quot;: {
+    &quot;clock_id&quot;: &quot;00000000-0000-0000-0000-00000000000c&quot;,
+    &quot;domain&quot;: &quot;scenario&quot;
+  },
+  &quot;correlation_id&quot;: &quot;00000000-0000-0000-0000-00000000000b&quot;,
+  &quot;message_id&quot;: &quot;00000000-0000-0000-0000-00000000006a&quot;,
+  &quot;message_type&quot;: &quot;robot_action&quot;,
+  &quot;payload&quot;: {
+    &quot;action_id&quot;: &quot;00000000-0000-0000-0000-0000000000ca&quot;,
+    &quot;deadline&quot;: &quot;2026-01-15T09:30:20Z&quot;,
+    &quot;evidence_ids&quot;: [
+      &quot;00000000-0000-0000-0000-00000000000e&quot;
+    ],
+    &quot;expected_effect&quot;: &quot;Fixture board at its saved tray position.&quot;,
+    &quot;idempotency_key&quot;: &quot;00000000-0000-0000-0000-0000000000d4&quot;,
+    &quot;intent_id&quot;: &quot;00000000-0000-0000-0000-000000000010&quot;,
+    &quot;invocation&quot;: {
+      &quot;parameters&quot;: {
+        &quot;position&quot;: {
+          &quot;calibration_id&quot;: &quot;00000000-0000-0000-0000-000000000011&quot;,
+          &quot;frame_id&quot;: &quot;demo.bench&quot;,
+          &quot;uncertainty_m&quot;: null,
+          &quot;units&quot;: &quot;m&quot;,
+          &quot;x&quot;: 0.4,
+          &quot;y&quot;: 0.26,
+          &quot;z&quot;: 0.02
+        },
+        &quot;speed_m_s&quot;: 0.05
+      },
+      &quot;skill&quot;: &quot;place&quot;,
+      &quot;skill_version&quot;: &quot;fixture-1&quot;
+    },
+    &quot;mode&quot;: &quot;mock&quot;,
+    &quot;preconditions&quot;: [
+      &quot;Use the scripted STM32 fixture only.&quot;
+    ],
+    &quot;target_object_ids&quot;: [
+      &quot;00000000-0000-0000-0000-00000000000d&quot;
+    ],
+    &quot;world_revision&quot;: 1
+  },
+  &quot;schema_version&quot;: &quot;2.0.0&quot;,
+  &quot;source&quot;: {
+    &quot;component&quot;: &quot;mock.scripted_actions&quot;,
+    &quot;model_version&quot;: null,
+    &quot;session_id&quot;: &quot;00000000-0000-0000-0000-00000000000a&quot;,
+    &quot;version&quot;: &quot;fixture-1&quot;
+  },
+  &quot;timestamp&quot;: &quot;2026-01-15T09:30:06Z&quot;
+}</code></pre>
+        </div>
+      </details>
+
+      <details class="message accepted" id="message-8">
+        <summary>
+          <span class="marker" aria-hidden="true">✓</span>
+          <span class="message-heading">
+            <strong>Simulated place completion</strong>
+            <span><code>action_result</code> <span aria-hidden="true">·</span> mock.result_fixture</span>
+          </span>
+          <span class="status accepted">Accepted</span>
+        </summary>
+        <div class="message-body" id="payload-8">
+          <dl class="metadata">
+            <div><dt>Message type</dt><dd><code>action_result</code></dd></div>
+            <div><dt>Schema version</dt><dd><code>2.0.0</code></dd></div>
+            <div><dt>Source module</dt><dd>mock.result_fixture</dd></div>
+            <div><dt>Timestamp (UTC)</dt>
+              <dd><time datetime="2026-01-15T09:30:07Z">2026-01-15T09:30:07Z</time></dd></div>
+            <div class="correlation"><dt>Correlation ID</dt>
+              <dd><code>00000000-0000-0000-0000-00000000000b</code></dd></div>
+          </dl>
+
+          <h3 id="json-8">Message JSON</h3>
+          <pre tabindex="0" role="region"
+               aria-labelledby="json-8"><code>{
+  &quot;causation_id&quot;: &quot;00000000-0000-0000-0000-00000000006a&quot;,
+  &quot;clock&quot;: {
+    &quot;clock_id&quot;: &quot;00000000-0000-0000-0000-00000000000c&quot;,
+    &quot;domain&quot;: &quot;scenario&quot;
+  },
+  &quot;correlation_id&quot;: &quot;00000000-0000-0000-0000-00000000000b&quot;,
+  &quot;message_id&quot;: &quot;00000000-0000-0000-0000-00000000006b&quot;,
+  &quot;message_type&quot;: &quot;action_result&quot;,
+  &quot;payload&quot;: {
+    &quot;action_id&quot;: &quot;00000000-0000-0000-0000-0000000000ca&quot;,
+    &quot;attempt_id&quot;: &quot;00000000-0000-0000-0000-0000000000dd&quot;,
+    &quot;completed_at&quot;: &quot;2026-01-15T09:30:07Z&quot;,
+    &quot;error&quot;: null,
+    &quot;evidence_ids&quot;: [],
+    &quot;result_data&quot;: {
+      &quot;object_id&quot;: &quot;00000000-0000-0000-0000-00000000000d&quot;,
+      &quot;position&quot;: {
+        &quot;calibration_id&quot;: &quot;00000000-0000-0000-0000-000000000011&quot;,
+        &quot;frame_id&quot;: &quot;demo.bench&quot;,
+        &quot;uncertainty_m&quot;: null,
+        &quot;units&quot;: &quot;m&quot;,
+        &quot;x&quot;: 0.4,
+        &quot;y&quot;: 0.26,
+        &quot;z&quot;: 0.02
+      }
+    },
+    &quot;status&quot;: &quot;completed&quot;
+  },
+  &quot;schema_version&quot;: &quot;2.0.0&quot;,
+  &quot;source&quot;: {
+    &quot;component&quot;: &quot;mock.result_fixture&quot;,
+    &quot;model_version&quot;: null,
+    &quot;session_id&quot;: &quot;00000000-0000-0000-0000-00000000000a&quot;,
+    &quot;version&quot;: &quot;fixture-1&quot;
+  },
+  &quot;timestamp&quot;: &quot;2026-01-15T09:30:07Z&quot;
+}</code></pre>
+        </div>
+      </details>
+
+      <details class="message accepted" id="message-9">
+        <summary>
+          <span class="marker" aria-hidden="true">✓</span>
+          <span class="message-heading">
+            <strong>Synthetic tray-edge hazard</strong>
+            <span><code>hazard_event</code> <span aria-hidden="true">·</span> mock.hazard_fixture</span>
+          </span>
+          <span class="status accepted">Accepted</span>
+        </summary>
+        <div class="message-body" id="payload-9">
+          <dl class="metadata">
+            <div><dt>Message type</dt><dd><code>hazard_event</code></dd></div>
+            <div><dt>Schema version</dt><dd><code>2.0.0</code></dd></div>
+            <div><dt>Source module</dt><dd>mock.hazard_fixture</dd></div>
+            <div><dt>Timestamp (UTC)</dt>
+              <dd><time datetime="2026-01-15T09:30:08Z">2026-01-15T09:30:08Z</time></dd></div>
+            <div class="correlation"><dt>Correlation ID</dt>
+              <dd><code>00000000-0000-0000-0000-00000000000b</code></dd></div>
+          </dl>
+
+          <h3 id="json-9">Message JSON</h3>
+          <pre tabindex="0" role="region"
+               aria-labelledby="json-9"><code>{
+  &quot;causation_id&quot;: &quot;00000000-0000-0000-0000-00000000006b&quot;,
+  &quot;clock&quot;: {
+    &quot;clock_id&quot;: &quot;00000000-0000-0000-0000-00000000000c&quot;,
+    &quot;domain&quot;: &quot;scenario&quot;
+  },
+  &quot;correlation_id&quot;: &quot;00000000-0000-0000-0000-00000000000b&quot;,
+  &quot;message_id&quot;: &quot;00000000-0000-0000-0000-00000000006c&quot;,
+  &quot;message_type&quot;: &quot;hazard_event&quot;,
+  &quot;payload&quot;: {
+    &quot;affected_action_ids&quot;: [
+      &quot;00000000-0000-0000-0000-0000000000ca&quot;
+    ],
+    &quot;affected_object_ids&quot;: [
+      &quot;00000000-0000-0000-0000-00000000000d&quot;
+    ],
+    &quot;category&quot;: &quot;zone_occupied&quot;,
+    &quot;confidence&quot;: null,
+    &quot;diagnostic&quot;: {
+      &quot;code&quot;: &quot;demo.zone.occupied&quot;,
+      &quot;component&quot;: &quot;mock.hazard_fixture&quot;,
+      &quot;detail&quot;: &quot;The fixture emits this alert on cue.&quot;
+    },
+    &quot;evidence&quot;: {
+      &quot;observed_at&quot;: &quot;2026-01-15T09:30:08Z&quot;,
+      &quot;state&quot;: &quot;current&quot;,
+      &quot;valid_until&quot;: &quot;2026-01-15T09:30:30Z&quot;,
+      &quot;validity&quot;: &quot;valid&quot;
+    },
+    &quot;hazard_id&quot;: &quot;00000000-0000-0000-0000-0000000000e7&quot;,
+    &quot;observation_ids&quot;: [
+      &quot;00000000-0000-0000-0000-00000000000e&quot;
+    ],
+    &quot;revision&quot;: 1,
+    &quot;severity&quot;: &quot;warning&quot;,
+    &quot;state&quot;: &quot;active&quot;,
+    &quot;summary&quot;: &quot;Synthetic occupancy alert at the tray edge.&quot;,
+    &quot;zone_ids&quot;: [
+      &quot;demo.tray_edge&quot;
+    ]
+  },
+  &quot;schema_version&quot;: &quot;2.0.0&quot;,
+  &quot;source&quot;: {
+    &quot;component&quot;: &quot;mock.hazard_fixture&quot;,
+    &quot;model_version&quot;: null,
+    &quot;session_id&quot;: &quot;00000000-0000-0000-0000-00000000000a&quot;,
+    &quot;version&quot;: &quot;fixture-1&quot;
+  },
+  &quot;timestamp&quot;: &quot;2026-01-15T09:30:08Z&quot;
+}</code></pre>
+        </div>
+      </details>
+
+      <details class="message rejected" id="message-10">
+        <summary>
+          <span class="marker" aria-hidden="true">×</span>
+          <span class="message-heading">
+            <strong>Invalid detection confidence</strong>
+            <span><code>detected_object</code> <span aria-hidden="true">·</span> mock.fault_injector</span>
+          </span>
+          <span class="status rejected">Rejected</span>
+        </summary>
+        <div class="message-body" id="payload-10">
+          <dl class="metadata">
+            <div><dt>Message type</dt><dd><code>detected_object</code></dd></div>
+            <div><dt>Schema version</dt><dd><code>2.0.0</code></dd></div>
+            <div><dt>Source module</dt><dd>mock.fault_injector</dd></div>
+            <div><dt>Timestamp (UTC)</dt>
+              <dd><time datetime="2026-01-15T09:30:09Z">2026-01-15T09:30:09Z</time></dd></div>
+            <div class="correlation"><dt>Correlation ID</dt>
+              <dd><code>00000000-0000-0000-0000-00000000000b</code></dd></div>
+          </dl>
+
+          <section class="error-panel" aria-labelledby="error-10">
+            <h3 id="error-10">Validation rejected</h3>
+            <p>Payload failed validation for this message type</p>
+            <p>Detection confidence must be between 0 and 1.</p>
+            <dl class="error-fields">
+              <dt>Error code</dt><dd><code>invalid_payload</code></dd>
+              <dt>Validator path</dt><dd><code>payload</code></dd>
+              <dt>Injected field</dt><dd><code>payload.<wbr>confidence</code></dd>
+            </dl>
+          </section>
+          <h3 id="json-10">Message JSON</h3>
+          <pre tabindex="0" role="region"
+               aria-labelledby="json-10"><code>{
+  &quot;causation_id&quot;: &quot;00000000-0000-0000-0000-000000000065&quot;,
+  &quot;clock&quot;: {
+    &quot;clock_id&quot;: &quot;00000000-0000-0000-0000-00000000000c&quot;,
+    &quot;domain&quot;: &quot;scenario&quot;
+  },
+  &quot;correlation_id&quot;: &quot;00000000-0000-0000-0000-00000000000b&quot;,
+  &quot;message_id&quot;: &quot;00000000-0000-0000-0000-00000000006d&quot;,
+  &quot;message_type&quot;: &quot;detected_object&quot;,
+  &quot;payload&quot;: {
+    &quot;bbox&quot;: {
+      &quot;height&quot;: 52.0,
+      &quot;image_height&quot;: 480,
+      &quot;image_width&quot;: 640,
+      &quot;units&quot;: &quot;px&quot;,
+      &quot;width&quot;: 112.0,
+      &quot;x&quot;: 120.0,
+      &quot;y&quot;: 190.0
+    },
+    &quot;confidence&quot;: 1.25,
+    &quot;detection_id&quot;: &quot;00000000-0000-0000-0000-00000000000f&quot;,
+    &quot;evidence&quot;: {
+      &quot;observed_at&quot;: &quot;2026-01-15T09:30:00Z&quot;,
+      &quot;state&quot;: &quot;current&quot;,
+      &quot;valid_until&quot;: &quot;2026-01-15T09:30:30Z&quot;,
+      &quot;validity&quot;: &quot;valid&quot;
+    },
+    &quot;label&quot;: &quot;stm32_board&quot;,
+    &quot;observation_id&quot;: &quot;00000000-0000-0000-0000-00000000000e&quot;,
+    &quot;position&quot;: null
+  },
+  &quot;schema_version&quot;: &quot;2.0.0&quot;,
+  &quot;source&quot;: {
+    &quot;component&quot;: &quot;mock.fault_injector&quot;,
+    &quot;model_version&quot;: null,
+    &quot;session_id&quot;: &quot;00000000-0000-0000-0000-00000000000a&quot;,
+    &quot;version&quot;: &quot;fixture-1&quot;
+  },
+  &quot;timestamp&quot;: &quot;2026-01-15T09:30:09Z&quot;
+}</code></pre>
+        </div>
+      </details>
+
+      <details class="message rejected" id="message-11">
+        <summary>
+          <span class="marker" aria-hidden="true">×</span>
+          <span class="message-heading">
+            <strong>Missing coordinate frame</strong>
+            <span><code>robot_action</code> <span aria-hidden="true">·</span> mock.fault_injector</span>
+          </span>
+          <span class="status rejected">Rejected</span>
+        </summary>
+        <div class="message-body" id="payload-11">
+          <dl class="metadata">
+            <div><dt>Message type</dt><dd><code>robot_action</code></dd></div>
+            <div><dt>Schema version</dt><dd><code>2.0.0</code></dd></div>
+            <div><dt>Source module</dt><dd>mock.fault_injector</dd></div>
+            <div><dt>Timestamp (UTC)</dt>
+              <dd><time datetime="2026-01-15T09:30:10Z">2026-01-15T09:30:10Z</time></dd></div>
+            <div class="correlation"><dt>Correlation ID</dt>
+              <dd><code>00000000-0000-0000-0000-00000000000b</code></dd></div>
+          </dl>
+
+          <section class="error-panel" aria-labelledby="error-11">
+            <h3 id="error-11">Validation rejected</h3>
+            <p>Payload failed validation for this message type</p>
+            <p>A place destination requires a coordinate frame.</p>
+            <dl class="error-fields">
+              <dt>Error code</dt><dd><code>invalid_payload</code></dd>
+              <dt>Validator path</dt><dd><code>payload</code></dd>
+              <dt>Injected field</dt><dd><code>payload.<wbr>invocation.<wbr>parameters.<wbr>position.<wbr>frame_id</code></dd>
+            </dl>
+          </section>
+          <h3 id="json-11">Message JSON</h3>
+          <pre tabindex="0" role="region"
+               aria-labelledby="json-11"><code>{
+  &quot;causation_id&quot;: &quot;00000000-0000-0000-0000-00000000006a&quot;,
+  &quot;clock&quot;: {
+    &quot;clock_id&quot;: &quot;00000000-0000-0000-0000-00000000000c&quot;,
+    &quot;domain&quot;: &quot;scenario&quot;
+  },
+  &quot;correlation_id&quot;: &quot;00000000-0000-0000-0000-00000000000b&quot;,
+  &quot;message_id&quot;: &quot;00000000-0000-0000-0000-00000000006e&quot;,
+  &quot;message_type&quot;: &quot;robot_action&quot;,
+  &quot;payload&quot;: {
+    &quot;action_id&quot;: &quot;00000000-0000-0000-0000-0000000000ca&quot;,
+    &quot;deadline&quot;: &quot;2026-01-15T09:30:20Z&quot;,
+    &quot;evidence_ids&quot;: [
+      &quot;00000000-0000-0000-0000-00000000000e&quot;
+    ],
+    &quot;expected_effect&quot;: &quot;Fixture board at its saved tray position.&quot;,
+    &quot;idempotency_key&quot;: &quot;00000000-0000-0000-0000-0000000000d4&quot;,
+    &quot;intent_id&quot;: &quot;00000000-0000-0000-0000-000000000010&quot;,
+    &quot;invocation&quot;: {
+      &quot;parameters&quot;: {
+        &quot;position&quot;: {
+          &quot;calibration_id&quot;: &quot;00000000-0000-0000-0000-000000000011&quot;,
+          &quot;uncertainty_m&quot;: null,
+          &quot;units&quot;: &quot;m&quot;,
+          &quot;x&quot;: 0.4,
+          &quot;y&quot;: 0.26,
+          &quot;z&quot;: 0.02
+        },
+        &quot;speed_m_s&quot;: 0.05
+      },
+      &quot;skill&quot;: &quot;place&quot;,
+      &quot;skill_version&quot;: &quot;fixture-1&quot;
+    },
+    &quot;mode&quot;: &quot;mock&quot;,
+    &quot;preconditions&quot;: [
+      &quot;Use the scripted STM32 fixture only.&quot;
+    ],
+    &quot;target_object_ids&quot;: [
+      &quot;00000000-0000-0000-0000-00000000000d&quot;
+    ],
+    &quot;world_revision&quot;: 1
+  },
+  &quot;schema_version&quot;: &quot;2.0.0&quot;,
+  &quot;source&quot;: {
+    &quot;component&quot;: &quot;mock.fault_injector&quot;,
+    &quot;model_version&quot;: null,
+    &quot;session_id&quot;: &quot;00000000-0000-0000-0000-00000000000a&quot;,
+    &quot;version&quot;: &quot;fixture-1&quot;
+  },
+  &quot;timestamp&quot;: &quot;2026-01-15T09:30:10Z&quot;
+}</code></pre>
+        </div>
+      </details>
+
+      <details class="message rejected" id="message-12">
+        <summary>
+          <span class="marker" aria-hidden="true">×</span>
+          <span class="message-heading">
+            <strong>Unsupported action type</strong>
+            <span><code>robot_action</code> <span aria-hidden="true">·</span> mock.fault_injector</span>
+          </span>
+          <span class="status rejected">Rejected</span>
+        </summary>
+        <div class="message-body" id="payload-12">
+          <dl class="metadata">
+            <div><dt>Message type</dt><dd><code>robot_action</code></dd></div>
+            <div><dt>Schema version</dt><dd><code>2.0.0</code></dd></div>
+            <div><dt>Source module</dt><dd>mock.fault_injector</dd></div>
+            <div><dt>Timestamp (UTC)</dt>
+              <dd><time datetime="2026-01-15T09:30:11Z">2026-01-15T09:30:11Z</time></dd></div>
+            <div class="correlation"><dt>Correlation ID</dt>
+              <dd><code>00000000-0000-0000-0000-00000000000b</code></dd></div>
+          </dl>
+
+          <section class="error-panel" aria-labelledby="error-12">
+            <h3 id="error-12">Validation rejected</h3>
+            <p>Payload failed validation for this message type</p>
+            <p>The action skill must be pick or place.</p>
+            <dl class="error-fields">
+              <dt>Error code</dt><dd><code>invalid_payload</code></dd>
+              <dt>Validator path</dt><dd><code>payload</code></dd>
+              <dt>Injected field</dt><dd><code>payload.<wbr>invocation.<wbr>skill</code></dd>
+            </dl>
+          </section>
+          <h3 id="json-12">Message JSON</h3>
+          <pre tabindex="0" role="region"
+               aria-labelledby="json-12"><code>{
+  &quot;causation_id&quot;: &quot;00000000-0000-0000-0000-00000000006a&quot;,
+  &quot;clock&quot;: {
+    &quot;clock_id&quot;: &quot;00000000-0000-0000-0000-00000000000c&quot;,
+    &quot;domain&quot;: &quot;scenario&quot;
+  },
+  &quot;correlation_id&quot;: &quot;00000000-0000-0000-0000-00000000000b&quot;,
+  &quot;message_id&quot;: &quot;00000000-0000-0000-0000-00000000006f&quot;,
+  &quot;message_type&quot;: &quot;robot_action&quot;,
+  &quot;payload&quot;: {
+    &quot;action_id&quot;: &quot;00000000-0000-0000-0000-0000000000ca&quot;,
+    &quot;deadline&quot;: &quot;2026-01-15T09:30:20Z&quot;,
+    &quot;evidence_ids&quot;: [
+      &quot;00000000-0000-0000-0000-00000000000e&quot;
+    ],
+    &quot;expected_effect&quot;: &quot;Fixture board at its saved tray position.&quot;,
+    &quot;idempotency_key&quot;: &quot;00000000-0000-0000-0000-0000000000d4&quot;,
+    &quot;intent_id&quot;: &quot;00000000-0000-0000-0000-000000000010&quot;,
+    &quot;invocation&quot;: {
+      &quot;parameters&quot;: {
+        &quot;position&quot;: {
+          &quot;calibration_id&quot;: &quot;00000000-0000-0000-0000-000000000011&quot;,
+          &quot;frame_id&quot;: &quot;demo.bench&quot;,
+          &quot;uncertainty_m&quot;: null,
+          &quot;units&quot;: &quot;m&quot;,
+          &quot;x&quot;: 0.4,
+          &quot;y&quot;: 0.26,
+          &quot;z&quot;: 0.02
+        },
+        &quot;speed_m_s&quot;: 0.05
+      },
+      &quot;skill&quot;: &quot;push&quot;,
+      &quot;skill_version&quot;: &quot;fixture-1&quot;
+    },
+    &quot;mode&quot;: &quot;mock&quot;,
+    &quot;preconditions&quot;: [
+      &quot;Use the scripted STM32 fixture only.&quot;
+    ],
+    &quot;target_object_ids&quot;: [
+      &quot;00000000-0000-0000-0000-00000000000d&quot;
+    ],
+    &quot;world_revision&quot;: 1
+  },
+  &quot;schema_version&quot;: &quot;2.0.0&quot;,
+  &quot;source&quot;: {
+    &quot;component&quot;: &quot;mock.fault_injector&quot;,
+    &quot;model_version&quot;: null,
+    &quot;session_id&quot;: &quot;00000000-0000-0000-0000-00000000000a&quot;,
+    &quot;version&quot;: &quot;fixture-1&quot;
+  },
+  &quot;timestamp&quot;: &quot;2026-01-15T09:30:11Z&quot;
+}</code></pre>
+        </div>
+      </details>
+
+      <details class="message rejected" id="message-13">
+        <summary>
+          <span class="marker" aria-hidden="true">×</span>
+          <span class="message-heading">
+            <strong>Unsupported schema version</strong>
+            <span><code>robot_action</code> <span aria-hidden="true">·</span> mock.fault_injector</span>
+          </span>
+          <span class="status rejected">Rejected</span>
+        </summary>
+        <div class="message-body" id="payload-13">
+          <dl class="metadata">
+            <div><dt>Message type</dt><dd><code>robot_action</code></dd></div>
+            <div><dt>Schema version</dt><dd><code>3.0.0</code></dd></div>
+            <div><dt>Source module</dt><dd>mock.fault_injector</dd></div>
+            <div><dt>Timestamp (UTC)</dt>
+              <dd><time datetime="2026-01-15T09:30:12Z">2026-01-15T09:30:12Z</time></dd></div>
+            <div class="correlation"><dt>Correlation ID</dt>
+              <dd><code>00000000-0000-0000-0000-00000000000b</code></dd></div>
+          </dl>
+
+          <section class="error-panel" aria-labelledby="error-13">
+            <h3 id="error-13">Validation rejected</h3>
+            <p>Schema version is not supported</p>
+            <p>This decoder accepts wire schema 2.0.0.</p>
+            <dl class="error-fields">
+              <dt>Error code</dt><dd><code>unsupported_schema_version</code></dd>
+              <dt>Validator path</dt><dd><code>schema_version</code></dd>
+              <dt>Injected field</dt><dd><code>schema_version</code></dd>
+            </dl>
+          </section>
+          <h3 id="json-13">Message JSON</h3>
+          <pre tabindex="0" role="region"
+               aria-labelledby="json-13"><code>{
+  &quot;causation_id&quot;: &quot;00000000-0000-0000-0000-00000000006a&quot;,
+  &quot;clock&quot;: {
+    &quot;clock_id&quot;: &quot;00000000-0000-0000-0000-00000000000c&quot;,
+    &quot;domain&quot;: &quot;scenario&quot;
+  },
+  &quot;correlation_id&quot;: &quot;00000000-0000-0000-0000-00000000000b&quot;,
+  &quot;message_id&quot;: &quot;00000000-0000-0000-0000-000000000070&quot;,
+  &quot;message_type&quot;: &quot;robot_action&quot;,
+  &quot;payload&quot;: {
+    &quot;action_id&quot;: &quot;00000000-0000-0000-0000-0000000000ca&quot;,
+    &quot;deadline&quot;: &quot;2026-01-15T09:30:20Z&quot;,
+    &quot;evidence_ids&quot;: [
+      &quot;00000000-0000-0000-0000-00000000000e&quot;
+    ],
+    &quot;expected_effect&quot;: &quot;Fixture board at its saved tray position.&quot;,
+    &quot;idempotency_key&quot;: &quot;00000000-0000-0000-0000-0000000000d4&quot;,
+    &quot;intent_id&quot;: &quot;00000000-0000-0000-0000-000000000010&quot;,
+    &quot;invocation&quot;: {
+      &quot;parameters&quot;: {
+        &quot;position&quot;: {
+          &quot;calibration_id&quot;: &quot;00000000-0000-0000-0000-000000000011&quot;,
+          &quot;frame_id&quot;: &quot;demo.bench&quot;,
+          &quot;uncertainty_m&quot;: null,
+          &quot;units&quot;: &quot;m&quot;,
+          &quot;x&quot;: 0.4,
+          &quot;y&quot;: 0.26,
+          &quot;z&quot;: 0.02
+        },
+        &quot;speed_m_s&quot;: 0.05
+      },
+      &quot;skill&quot;: &quot;place&quot;,
+      &quot;skill_version&quot;: &quot;fixture-1&quot;
+    },
+    &quot;mode&quot;: &quot;mock&quot;,
+    &quot;preconditions&quot;: [
+      &quot;Use the scripted STM32 fixture only.&quot;
+    ],
+    &quot;target_object_ids&quot;: [
+      &quot;00000000-0000-0000-0000-00000000000d&quot;
+    ],
+    &quot;world_revision&quot;: 1
+  },
+  &quot;schema_version&quot;: &quot;3.0.0&quot;,
+  &quot;source&quot;: {
+    &quot;component&quot;: &quot;mock.fault_injector&quot;,
+    &quot;model_version&quot;: null,
+    &quot;session_id&quot;: &quot;00000000-0000-0000-0000-00000000000a&quot;,
+    &quot;version&quot;: &quot;fixture-1&quot;
+  },
+  &quot;timestamp&quot;: &quot;2026-01-15T09:30:12Z&quot;
+}</code></pre>
+        </div>
+      </details>
+      </div>
+    </section>
+    <aside class="panel fault-panel" aria-labelledby="faults">
+      <header class="panel-heading">
+        <h2 id="faults">Injected faults</h2>
+        <p>These messages were blocked at validation.</p>
+      </header>
+      <ul class="faults">
+        <li><a href="#payload-10">Invalid detection confidence</a><code>payload.<wbr>confidence</code></li>
+<li><a href="#payload-11">Missing coordinate frame</a><code>payload.<wbr>invocation.<wbr>parameters.<wbr>position.<wbr>frame_id</code></li>
+<li><a href="#payload-12">Unsupported action type</a><code>payload.<wbr>invocation.<wbr>skill</code></li>
+<li><a href="#payload-13">Unsupported schema version</a><code>schema_version</code></li>
+      </ul>
+      <p class="delivery">Mock consumer received <strong>9</strong> validated messages.</p>
+    </aside>
+  </div>
+</main>
+<script>
+  document.querySelector('.faults').addEventListener('click', (event) => {
+    const link = event.target.closest('a');
+    if (!link) return;
+    if (document.querySelector('#filter-accepted').checked) {
+      document.querySelector('#filter-rejected').checked = true;
+    }
+    const detail = document.getElementById(link.hash.slice(1)).closest('details');
+    detail.open = true;
+  });
+</script>
+</body>
+</html>

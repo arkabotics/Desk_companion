@@ -1,0 +1,40 @@
+{
+  "$comment": "Generated from Desk Companion Pydantic models for wire schema 2.0.0.",
+  "$id": "https://github.com/arkabotics/Desk_companion/schemas/2.0.0/types/scalar_measurement.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Finite sensor reading in the canonical unit for its quantity.",
+  "properties": {
+    "quantity": {
+      "enum": [
+        "temperature",
+        "force",
+        "voltage",
+        "distance"
+      ],
+      "title": "Quantity",
+      "type": "string"
+    },
+    "unit": {
+      "enum": [
+        "K",
+        "N",
+        "V",
+        "m"
+      ],
+      "title": "Unit",
+      "type": "string"
+    },
+    "value": {
+      "title": "Value",
+      "type": "number"
+    }
+  },
+  "required": [
+    "quantity",
+    "value",
+    "unit"
+  ],
+  "title": "ScalarMeasurement",
+  "type": "object"
+}

@@ -1,0 +1,43 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "desk-companion"
+version = "0.1.0.dev0"
+description = "Shared contracts for the Desk Companion modular monolith"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["pydantic>=2.12,<3"]
+
+[dependency-groups]
+dev = ["pytest>=8,<10", "hypothesis>=6,<7", "coverage[toml]>=7.10,<8", "jsonschema>=4.23,<5", "ruff>=0.11,<1", "mypy>=1.15,<2", "build>=1.2,<2"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["core"]
+exclude = ["**/tests/**", "**/examples/**", "**/*.md", "**/.gitattributes"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/contracts"]
+addopts = "-ra"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+files = ["core/contracts", "benchmarks/contracts"]
+
+[tool.coverage.run]
+branch = true
+source = ["core.contracts"]
+patch = ["subprocess"]
+
+[tool.coverage.report]
+show_missing = true
+precision = 2

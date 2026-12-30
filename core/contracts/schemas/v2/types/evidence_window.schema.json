@@ -1,0 +1,54 @@
+{
+  "$comment": "Generated from Desk Companion Pydantic models for wire schema 2.0.0.",
+  "$defs": {
+    "EvidenceState": {
+      "enum": [
+        "current",
+        "last_known",
+        "predicted"
+      ],
+      "title": "EvidenceState",
+      "type": "string"
+    },
+    "EvidenceValidity": {
+      "enum": [
+        "valid",
+        "invalid"
+      ],
+      "title": "EvidenceValidity",
+      "type": "string"
+    }
+  },
+  "$id": "https://github.com/arkabotics/Desk_companion/schemas/2.0.0/types/evidence_window.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Temporal eligibility of evidence in the enclosing message's clock.",
+  "properties": {
+    "observed_at": {
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?(Z|[+-][0-9]{2}:[0-5][0-9])$",
+      "title": "Observed At",
+      "type": "string"
+    },
+    "state": {
+      "$ref": "#/$defs/EvidenceState"
+    },
+    "valid_until": {
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?(Z|[+-][0-9]{2}:[0-5][0-9])$",
+      "title": "Valid Until",
+      "type": "string"
+    },
+    "validity": {
+      "$ref": "#/$defs/EvidenceValidity"
+    }
+  },
+  "required": [
+    "observed_at",
+    "valid_until",
+    "validity",
+    "state"
+  ],
+  "title": "EvidenceWindow",
+  "type": "object"
+}

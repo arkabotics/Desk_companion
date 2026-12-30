@@ -1,0 +1,284 @@
+{
+  "$comment": "Generated from Desk Companion Pydantic models for wire schema 2.0.0.",
+  "$defs": {
+    "ActionMode": {
+      "enum": [
+        "mock",
+        "simulation",
+        "physical"
+      ],
+      "title": "ActionMode",
+      "type": "string"
+    },
+    "PickInvocation": {
+      "additionalProperties": false,
+      "properties": {
+        "parameters": {
+          "$ref": "#/$defs/PickParameters"
+        },
+        "skill": {
+          "const": "pick",
+          "title": "Skill",
+          "type": "string"
+        },
+        "skill_version": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+          "title": "Skill Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "skill",
+        "skill_version",
+        "parameters"
+      ],
+      "title": "PickInvocation",
+      "type": "object"
+    },
+    "PickParameters": {
+      "additionalProperties": false,
+      "description": "Parameters for picking a target object.",
+      "properties": {
+        "speed_m_s": {
+          "exclusiveMinimum": 0,
+          "title": "Speed M S",
+          "type": "number"
+        }
+      },
+      "required": [
+        "speed_m_s"
+      ],
+      "title": "PickParameters",
+      "type": "object"
+    },
+    "PlaceInvocation": {
+      "additionalProperties": false,
+      "properties": {
+        "parameters": {
+          "$ref": "#/$defs/PlaceParameters"
+        },
+        "skill": {
+          "const": "place",
+          "title": "Skill",
+          "type": "string"
+        },
+        "skill_version": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+          "title": "Skill Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "skill",
+        "skill_version",
+        "parameters"
+      ],
+      "title": "PlaceInvocation",
+      "type": "object"
+    },
+    "PlaceParameters": {
+      "additionalProperties": false,
+      "description": "Parameters for placing a target at a position in a calibrated frame.",
+      "properties": {
+        "position": {
+          "$ref": "#/$defs/Position3D"
+        },
+        "speed_m_s": {
+          "exclusiveMinimum": 0,
+          "title": "Speed M S",
+          "type": "number"
+        }
+      },
+      "required": [
+        "speed_m_s",
+        "position"
+      ],
+      "title": "PlaceParameters",
+      "type": "object"
+    },
+    "Position3D": {
+      "additionalProperties": false,
+      "description": "Right-handed Cartesian position in meters, no implicit transforms.\n\nframe_id resolves to externally documented origin and axes. Calibration\nidentifies the transform provenance. Uncertainty is an isotropic standard\ndeviation in meters and is unknown when omitted.",
+      "properties": {
+        "calibration_id": {
+          "format": "uuid",
+          "title": "Calibration Id",
+          "type": "string"
+        },
+        "frame_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+          "title": "Frame Id",
+          "type": "string"
+        },
+        "uncertainty_m": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Uncertainty M"
+        },
+        "units": {
+          "const": "m",
+          "default": "m",
+          "title": "Units",
+          "type": "string"
+        },
+        "x": {
+          "title": "X",
+          "type": "number"
+        },
+        "y": {
+          "title": "Y",
+          "type": "number"
+        },
+        "z": {
+          "title": "Z",
+          "type": "number"
+        }
+      },
+      "required": [
+        "frame_id",
+        "calibration_id",
+        "x",
+        "y",
+        "z"
+      ],
+      "title": "Position3D",
+      "type": "object"
+    }
+  },
+  "$id": "https://github.com/arkabotics/Desk_companion/schemas/2.0.0/robot_action.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "A proposed operation for domain validation and execution authorization.",
+  "properties": {
+    "action_id": {
+      "format": "uuid",
+      "not": {
+        "const": "00000000-0000-0000-0000-000000000000"
+      },
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "title": "Action Id",
+      "type": "string"
+    },
+    "deadline": {
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?(Z|[+-][0-9]{2}:[0-5][0-9])$",
+      "title": "Deadline",
+      "type": "string"
+    },
+    "evidence_ids": {
+      "items": {
+        "format": "uuid",
+        "not": {
+          "const": "00000000-0000-0000-0000-000000000000"
+        },
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Evidence Ids",
+      "type": "array"
+    },
+    "expected_effect": {
+      "maxLength": 2048,
+      "minLength": 1,
+      "title": "Expected Effect",
+      "type": "string"
+    },
+    "idempotency_key": {
+      "format": "uuid",
+      "not": {
+        "const": "00000000-0000-0000-0000-000000000000"
+      },
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "title": "Idempotency Key",
+      "type": "string"
+    },
+    "intent_id": {
+      "format": "uuid",
+      "not": {
+        "const": "00000000-0000-0000-0000-000000000000"
+      },
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "title": "Intent Id",
+      "type": "string"
+    },
+    "invocation": {
+      "discriminator": {
+        "mapping": {
+          "pick": "#/$defs/PickInvocation",
+          "place": "#/$defs/PlaceInvocation"
+        },
+        "propertyName": "skill"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/PickInvocation"
+        },
+        {
+          "$ref": "#/$defs/PlaceInvocation"
+        }
+      ],
+      "title": "Invocation"
+    },
+    "mode": {
+      "$ref": "#/$defs/ActionMode"
+    },
+    "preconditions": {
+      "items": {
+        "maxLength": 2048,
+        "minLength": 1,
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Preconditions",
+      "type": "array"
+    },
+    "target_object_ids": {
+      "items": {
+        "format": "uuid",
+        "not": {
+          "const": "00000000-0000-0000-0000-000000000000"
+        },
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Target Object Ids",
+      "type": "array"
+    },
+    "world_revision": {
+      "exclusiveMinimum": 0,
+      "title": "World Revision",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "action_id",
+    "intent_id",
+    "idempotency_key",
+    "invocation",
+    "mode",
+    "target_object_ids",
+    "world_revision",
+    "evidence_ids",
+    "preconditions",
+    "expected_effect",
+    "deadline"
+  ],
+  "title": "RobotAction",
+  "type": "object"
+}
